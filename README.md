@@ -1,18 +1,27 @@
-# Advance Headless Mode
+# WP Headless Mode
 
-Advance Headless Mode turns WordPress into a focused headless CMS backend. It redirects public front-end traffic to your decoupled site while keeping WordPress admin, REST API, AJAX, cron, static assets, and supported API routes available.
+WP Headless Mode is a WordPress plugin for turning WordPress into a focused headless CMS backend. It helps you disable the public WordPress frontend, redirect visitors to your decoupled frontend, protect default login URLs, and keep WordPress admin/API workflows available.
 
-## Features
+The plugin is built for headless WordPress, WP headless, decoupled WordPress, Jamstack, and modern frontend stacks such as Next.js, Gatsby, Nuxt, SvelteKit, Remix, Astro, or a custom app.
 
-- Configure the headless front-end URL from WordPress admin.
-- Redirect public WordPress front-end requests to the configured frontend.
-- Add strict CORS headers for the configured frontend origin or a custom allowlist.
+## What This Plugin Offers
+
+- Disable WP frontend access by redirecting public WordPress routes to your frontend.
+- Keep WordPress admin, REST API, AJAX, cron, media/static assets, and supported API routes available.
+- Configure the headless frontend URL from the WordPress admin.
+- Add strict CORS headers for your frontend origin or a custom origin allowlist.
 - Generate signed draft preview URLs for headless preview workflows.
-- Use an optional custom login/admin slug.
-- Customize the WordPress login page logo, colors, background, and CSS.
+- Hide direct `/wp-admin/` and `/wp-login.php` access behind an optional custom admin/login slug.
+- Return JSON errors for blocked default admin/login URLs.
+- Customize the WordPress login page logo, colors, background image, and CSS.
 - Disable XML-RPC, hide WordPress version output, and block common user enumeration vectors.
 - Disable RSS/Atom feeds, RSD, WLW manifest, oEmbed discovery, shortlinks, and related discovery headers.
-- Optionally rewrite generated post, page, custom post type, and term permalinks to the headless frontend.
+- Rewrite post, page, custom post type, and term permalinks to your headless frontend URL.
+- Redirect logout to the frontend and login to WordPress admin.
+
+## Keywords
+
+WP headless mode, wp headless, WordPress headless mode, headless WordPress, disable WP frontend, disable WordPress frontend, WordPress frontend redirect, decoupled WordPress, headless CMS, WordPress REST API CORS, custom WordPress login URL, hide wp-admin, hide wp-login.php, WordPress security hardening, draft preview for headless WordPress.
 
 ## Requirements
 
@@ -22,7 +31,7 @@ Advance Headless Mode turns WordPress into a focused headless CMS backend. It re
 ## Installation
 
 1. Copy the `advance-headless-mode` folder into `wp-content/plugins/`.
-2. Activate **Advance Headless Mode** in WordPress.
+2. Activate **WP Headless Mode** in WordPress.
 3. Go to **Settings > Headless Mode**.
 4. Set your **Front-End URL**.
 5. Review the CORS, preview, security, discovery, login, permalink, and login design settings.
@@ -31,9 +40,9 @@ If you enable permalink restructuring or change the custom admin slug, go to **S
 
 ## Common Workflows
 
-### Headless Frontend Redirect
+### Disable WordPress Frontend
 
-Set **Front-End URL** to your public frontend, for example:
+Set **Front-End URL** to your public frontend:
 
 ```text
 https://example.com
@@ -41,17 +50,21 @@ https://example.com
 
 Public WordPress routes redirect to the same path on that frontend. WordPress admin and API requests remain available.
 
-### CORS
+### REST API and CORS for Headless WordPress
 
-If **Allowed Origins** is empty, the plugin allows browser API requests only from the configured Front-End URL. Add one origin per line when you need additional trusted origins.
+If **Allowed Origins** is empty, the plugin allows browser API requests only from the configured Front-End URL. Add one origin per line when you need additional trusted origins for staging, local development, or multiple frontend apps.
 
 ### Draft Preview
 
-The plugin creates signed preview tokens using the **Preview Secret**. A frontend preview endpoint can verify those tokens before rendering unpublished content.
+The plugin creates signed preview tokens using the **Preview Secret**. A frontend preview endpoint can verify those tokens before rendering unpublished WordPress content.
 
-### Custom Admin Slug
+### Hide Default WordPress Login URLs
 
-When a custom slug is configured, logged-out visitors can use that slug to reach the login form. Direct logged-out access to `/wp-admin/` and `/wp-login.php` returns a JSON error response.
+When a custom admin slug is configured, logged-out visitors can use that slug to reach the login form. Direct logged-out access to `/wp-admin/` and `/wp-login.php` returns a generic JSON error and does not reveal the custom login URL.
+
+### Rewrite Permalinks to the Frontend
+
+When **Restructure Permalinks** is enabled, generated WordPress post, page, custom post type, and taxonomy links point to your frontend domain. This helps editors copy the correct public URL from WordPress.
 
 ## Build a Release Zip
 
@@ -85,7 +98,7 @@ wp plugin check advance-headless-mode --format=table
 
 ## Privacy
 
-This plugin does not send tracking data to the plugin author. It uses URLs that site administrators configure, such as the Front-End URL for redirects, CORS allowlisting, and preview links.
+This plugin does not send tracking data to the plugin author. It uses URLs that site administrators configure, such as the Front-End URL for redirects, CORS allowlisting, logout redirects, permalink rewriting, and preview links.
 
 ## License
 
