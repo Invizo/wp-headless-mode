@@ -74,6 +74,15 @@ class Login {
 			return;
 		}
 
+		$query_args = array();
+		if ( ! empty( $parsed['query'] ) ) {
+			wp_parse_str( $parsed['query'], $query_args );
+		}
+
+		if ( isset( $query_args['action'] ) && 'logout' === $query_args['action'] ) {
+			self::serve_login_request( $parsed );
+		}
+
 		// Logged-in users don't need the login page — send them to wp-admin.
 		if ( is_user_logged_in() ) {
 			$sub_path = '';
@@ -91,6 +100,15 @@ class Login {
 		}
 
 		// Not logged in — serve the login form behind the custom slug.
+		self::serve_login_request( $parsed );
+	}
+
+	/**
+	 * Serve wp-login.php behind the configured custom slug.
+	 *
+	 * @param array $parsed Parsed request URI.
+	 */
+	private static function serve_login_request( $parsed ) {
 		if ( ! empty( $parsed['query'] ) ) {
 			$_SERVER['QUERY_STRING'] = $parsed['query'];
 			$_SERVER['REQUEST_URI']  = '/wp-login.php?' . $parsed['query'];
@@ -218,7 +236,7 @@ class Login {
 
 		// Preserve anything after wp-login.php (e.g. ?action=logout).
 		$rest    = substr( $path, strlen( 'wp-login.php' ) );
-			$new_url = $base . '/' . $custom_slug . '/' . $rest;
+		$new_url = $base . '/' . $custom_slug . '/' . $rest;
 
 		return $new_url;
 	}
