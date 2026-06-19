@@ -1,0 +1,36 @@
+.DS_Store
+.git
+.gitignore
+.gitattributes
+.distignore
+.claude
+.claude/**
+README.md
+**/.DS_Store
+**/.claude/**
+
+# Build and dependency directories
+node_modules
+vendor
+scripts
+/package.json
+/package-lock.json
+composer.json
+composer.lock
+
+# IDE and editor files
+.idea
+.vscode
+*.swp
+*.swo
+.settings
+
+# CI and config
+phpcs.xml
+phpcs.xml.dist
+phpunit.xml
+
+# Build artifacts
+dist
+dist/**
+*.map

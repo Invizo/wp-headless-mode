@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<ruleset name="Advance Headless Mode">
+	<description>WordPress coding standard checks for Advance Headless Mode.</description>
+
+	<file>advance-headless-mode.php</file>
+	<file>uninstall.php</file>
+	<file>src</file>
+
+	<arg name="extensions" value="php"/>
+
+	<rule ref="WordPress-Core">
+		<exclude name="WordPress.Files.FileName"/>
+	</rule>
+</ruleset>
