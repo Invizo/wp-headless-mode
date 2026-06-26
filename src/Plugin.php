@@ -2,10 +2,10 @@
 /**
  * Main plugin bootstrap class.
  *
- * @package AdvanceHeadlessMode
+ * @package InvizoHeadlessMode
  */
 
-namespace AdvanceHeadlessMode;
+namespace InvizoHeadlessMode;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -86,7 +86,7 @@ final class Plugin {
 	 * @return array
 	 */
 	public function add_plugin_action_links( $links ) {
-		$settings_link = '<a href="' . esc_url( admin_url( 'options-general.php?page=advance-headless-mode' ) ) . '">' . esc_html__( 'Settings', 'advance-headless-mode' ) . '</a>';
+		$settings_link = '<a href="' . esc_url( admin_url( 'options-general.php?page=invizo-headless-mode' ) ) . '">' . esc_html__( 'Settings', 'invizo-headless-mode' ) . '</a>';
 		array_unshift( $links, $settings_link );
 
 		return $links;

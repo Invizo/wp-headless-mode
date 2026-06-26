@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
-<ruleset name="Advance Headless Mode">
-	<description>WordPress coding standard checks for Advance Headless Mode.</description>
+<ruleset name="Invizo Headless Mode">
+	<description>WordPress coding standard checks for Invizo Headless Mode.</description>
 
-	<file>advance-headless-mode.php</file>
+	<file>invizo-headless-mode.php</file>
 	<file>uninstall.php</file>
 	<file>src</file>
 

@@ -23,6 +23,9 @@ yarn-error.log*
 *.swo
 .settings/
 
+# Claude Code
+.claude/
+
 # Environment files
 .env
 .env.*

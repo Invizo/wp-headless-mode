@@ -1,8 +1,8 @@
-# WP Headless Mode
+# Invizo Headless Mode
 
-WP Headless Mode is a WordPress plugin for turning WordPress into a focused headless CMS backend. It helps you disable the public WordPress frontend, redirect visitors to your decoupled frontend, protect default login URLs, and keep WordPress admin/API workflows available.
+Invizo Headless Mode is a WordPress plugin for turning WordPress into a focused headless CMS backend. It helps you disable the public WordPress frontend, redirect visitors to your decoupled frontend, protect default login URLs, and keep WordPress admin/API workflows available.
 
-The plugin is built for headless WordPress, WP headless, decoupled WordPress, Jamstack, and modern frontend stacks such as Next.js, Gatsby, Nuxt, SvelteKit, Remix, Astro, or a custom app.
+The plugin is built for decoupled WordPress projects and modern frontend stacks such as Next.js, Gatsby, Nuxt, SvelteKit, Remix, Astro, or a custom app.
 
 ## What This Plugin Offers
 
@@ -13,15 +13,11 @@ The plugin is built for headless WordPress, WP headless, decoupled WordPress, Ja
 - Generate signed draft preview URLs for headless preview workflows.
 - Hide direct `/wp-admin/` and `/wp-login.php` access behind an optional custom admin/login slug.
 - Return JSON errors for blocked default admin/login URLs.
-- Customize the WordPress login page logo, colors, background image, and CSS.
+- Customize the WordPress login page logo, colors, background image, and back-to-site link visibility.
 - Disable XML-RPC, hide WordPress version output, and block common user enumeration vectors.
 - Disable RSS/Atom feeds, RSD, WLW manifest, oEmbed discovery, shortlinks, and related discovery headers.
 - Rewrite post, page, custom post type, and term permalinks to your headless frontend URL.
 - Redirect logout to the frontend and login to WordPress admin.
-
-## Keywords
-
-WP headless mode, wp headless, WordPress headless mode, headless WordPress, disable WP frontend, disable WordPress frontend, WordPress frontend redirect, decoupled WordPress, headless CMS, WordPress REST API CORS, custom WordPress login URL, hide wp-admin, hide wp-login.php, WordPress security hardening, draft preview for headless WordPress.
 
 ## Requirements
 
@@ -30,8 +26,8 @@ WP headless mode, wp headless, WordPress headless mode, headless WordPress, disa
 
 ## Installation
 
-1. Copy the `advance-headless-mode` folder into `wp-content/plugins/`.
-2. Activate **WP Headless Mode** in WordPress.
+1. Copy the `invizo-headless-mode` folder into `wp-content/plugins/`.
+2. Activate **Invizo Headless Mode** in WordPress.
 3. Go to **Settings > Headless Mode**.
 4. Set your **Front-End URL**.
 5. Review the CORS, preview, security, discovery, login, permalink, and login design settings.
@@ -77,10 +73,10 @@ Run:
 The release archive is written to:
 
 ```text
-dist/advance-headless-mode.1.0.0.zip
+dist/invizo-headless-mode.1.0.1.zip
 ```
 
-The zip contains the plugin under the required `advance-headless-mode/` root folder and excludes GitHub/development-only files.
+The zip contains the plugin under the required `invizo-headless-mode/` root folder and excludes GitHub/development-only files.
 
 ## Development Checks
 
@@ -93,7 +89,7 @@ find . -name '*.php' -not -path './dist/*' -print0 | xargs -0 -n1 php -l
 Run WordPress Plugin Check when available:
 
 ```bash
-wp plugin check advance-headless-mode --format=table
+wp plugin check invizo-headless-mode --format=table
 ```
 
 ## Privacy

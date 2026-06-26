@@ -2,10 +2,10 @@
 /**
  * Admin settings page with tabbed navigation and live login preview.
  *
- * @package AdvanceHeadlessMode
+ * @package InvizoHeadlessMode
  */
 
-namespace AdvanceHeadlessMode;
+namespace InvizoHeadlessMode;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -16,12 +16,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * Two tabs:
  *  - General:           Front-end URL, CORS, preview, security, feeds, login redirects, permalinks.
- *  - Login Design:      Logo (media picker), colours, custom CSS, and a live preview panel.
+ *  - Login Design:      Logo (media picker), colours, background image, and a live preview panel.
  */
 class Settings {
 
-	const OPTION_GROUP = 'advance_headless_mode_settings';
-	const PAGE_SLUG    = 'advance-headless-mode';
+	const OPTION_GROUP = 'invizo_headless_mode_settings';
+	const PAGE_SLUG    = 'invizo-headless-mode';
 
 	private static function get_tab_sections() {
 		return array(
@@ -43,48 +43,49 @@ class Settings {
 	private static function get_tab_options() {
 		return array(
 			'general'      => array(
-				'advance_headless_mode_front_end_url',
-				'advance_headless_mode_custom_admin_slug',
-				'advance_headless_mode_enable_cors',
-				'advance_headless_mode_allowed_origins',
-				'advance_headless_mode_enable_preview',
-				'advance_headless_mode_preview_secret',
-				'advance_headless_mode_disable_xmlrpc',
-				'advance_headless_mode_hide_wp_version',
-				'advance_headless_mode_disable_user_enum',
-				'advance_headless_mode_disable_feeds',
-				'advance_headless_mode_disable_discovery',
-				'advance_headless_mode_redirect_login',
-				'advance_headless_mode_redirect_logout',
-				'advance_headless_mode_restructure_permalinks',
+				'invizo_headless_mode_front_end_url',
+				'invizo_headless_mode_custom_admin_slug',
+				'invizo_headless_mode_disable_front_end',
+				'invizo_headless_mode_enable_cors',
+				'invizo_headless_mode_allowed_origins',
+				'invizo_headless_mode_enable_preview',
+				'invizo_headless_mode_preview_secret',
+				'invizo_headless_mode_disable_xmlrpc',
+				'invizo_headless_mode_hide_wp_version',
+				'invizo_headless_mode_disable_user_enum',
+				'invizo_headless_mode_disable_feeds',
+				'invizo_headless_mode_disable_discovery',
+				'invizo_headless_mode_redirect_login',
+				'invizo_headless_mode_redirect_logout',
+				'invizo_headless_mode_restructure_permalinks',
 			),
 			'login-design' => array(
-				'advance_headless_mode_login_logo_url',
-				'advance_headless_mode_login_logo_width',
-				'advance_headless_mode_login_logo_height',
-				'advance_headless_mode_login_primary_color',
-				'advance_headless_mode_login_button_text_color',
-				'advance_headless_mode_login_background_color',
-				'advance_headless_mode_login_background_image',
-				'advance_headless_mode_login_hide_back_link',
-				'advance_headless_mode_login_custom_css',
+				'invizo_headless_mode_login_logo_url',
+				'invizo_headless_mode_login_logo_width',
+				'invizo_headless_mode_login_logo_height',
+				'invizo_headless_mode_login_primary_color',
+				'invizo_headless_mode_login_button_text_color',
+				'invizo_headless_mode_login_background_color',
+				'invizo_headless_mode_login_background_image',
+				'invizo_headless_mode_login_hide_back_link',
 			),
 		);
 	}
 
 	private static function get_boolean_options() {
 		return array(
-			'advance_headless_mode_enable_cors',
-			'advance_headless_mode_enable_preview',
-			'advance_headless_mode_disable_xmlrpc',
-			'advance_headless_mode_hide_wp_version',
-			'advance_headless_mode_disable_user_enum',
-			'advance_headless_mode_disable_feeds',
-			'advance_headless_mode_disable_discovery',
-			'advance_headless_mode_redirect_login',
-			'advance_headless_mode_redirect_logout',
-			'advance_headless_mode_restructure_permalinks',
-			'advance_headless_mode_login_hide_back_link',
+			'invizo_headless_mode_disable_front_end',
+			'invizo_headless_mode_enable_cors',
+			'invizo_headless_mode_enable_preview',
+			'invizo_headless_mode_disable_xmlrpc',
+			'invizo_headless_mode_hide_wp_version',
+			'invizo_headless_mode_disable_user_enum',
+			'invizo_headless_mode_disable_feeds',
+			'invizo_headless_mode_disable_discovery',
+			'invizo_headless_mode_redirect_login',
+			'invizo_headless_mode_redirect_logout',
+			'invizo_headless_mode_restructure_permalinks',
+			'invizo_headless_mode_login_hide_back_link',
 		);
 	}
 
@@ -100,6 +101,7 @@ class Settings {
 		}
 
 		wp_enqueue_media();
+		wp_enqueue_script( 'jquery' );
 
 		wp_add_inline_style(
 			'wp-admin',
@@ -134,13 +136,13 @@ class Settings {
 			// --- Media library uploader for logo ---
 			. 'var frame;'
 			. 'var btn=document.getElementById("ahm-upload-logo-btn");'
-			. 'var field=document.getElementById("advance_headless_mode_login_logo_url");'
+			. 'var field=document.getElementById("invizo_headless_mode_login_logo_url");'
 			. 'var imgPreview=document.getElementById("ahm-logo-preview");'
 			. 'var removeBtn=document.getElementById("ahm-remove-logo-btn");'
 			. 'if(btn&&field){'
 			. 'btn.addEventListener("click",function(e){e.preventDefault();'
 			. 'if(frame){frame.open();return;}'
-			. 'frame=wp.media({title:"' . esc_js( __( 'Choose Login Logo', 'advance-headless-mode' ) ) . '",button:{text:"' . esc_js( __( 'Use this image', 'advance-headless-mode' ) ) . '"},multiple:false,library:{type:"image"}});'
+			. 'frame=wp.media({title:"' . esc_js( __( 'Choose Login Logo', 'invizo-headless-mode' ) ) . '",button:{text:"' . esc_js( __( 'Use this image', 'invizo-headless-mode' ) ) . '"},multiple:false,library:{type:"image"}});'
 			. 'frame.on("select",function(){var a=frame.state().get("selection").first().toJSON();field.value=a.url;if(imgPreview){imgPreview.src=a.url;imgPreview.style.display="inline-block"}if(removeBtn)removeBtn.style.display="inline-block";updatePreviewLogo(a.url)});'
 			. 'frame.open()});'
 			. 'if(removeBtn){removeBtn.addEventListener("click",function(e){e.preventDefault();field.value="";if(imgPreview){imgPreview.removeAttribute("src");imgPreview.style.display="none"}removeBtn.style.display="none";updatePreviewLogo("")})}'
@@ -148,16 +150,46 @@ class Settings {
 			. 'if(imgPreview&&!field.value)imgPreview.style.display="none"'
 			. '}'
 
+			// --- Preview secret generator ---
+			. 'var secretBtn=document.getElementById("ahm-regenerate-secret");'
+			. 'var secretField=document.getElementById("invizo_headless_mode_preview_secret");'
+			. 'if(secretBtn&&secretField){secretBtn.addEventListener("click",function(){var c="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789",s="";for(var i=0;i<32;i++){s+=c.charAt(Math.floor(Math.random()*c.length))}secretField.value=s})}'
+
+			// --- Background image uploader ---
+			. 'var bgFrame;'
+			. 'var bgBtn=document.querySelector(".ahm-upload-bg-btn");'
+			. 'var bgField=document.getElementById("invizo_headless_mode_login_background_image");'
+			. 'var bgRemove=document.querySelector(".ahm-remove-bg-btn");'
+			. 'if(bgBtn&&bgField){'
+			. 'bgBtn.addEventListener("click",function(e){e.preventDefault();'
+			. 'if(bgFrame){bgFrame.open();return;}'
+			. 'bgFrame=wp.media({title:"' . esc_js( __( 'Choose Background Image', 'invizo-headless-mode' ) ) . '",button:{text:"' . esc_js( __( 'Use this image', 'invizo-headless-mode' ) ) . '"},multiple:false,library:{type:"image"}});'
+			. 'bgFrame.on("select",function(){var a=bgFrame.state().get("selection").first().toJSON();bgField.value=a.url;bgField.dispatchEvent(new Event("input",{bubbles:true}));if(bgRemove)bgRemove.style.display="inline-block"});'
+			. 'bgFrame.open()});'
+			. 'if(bgRemove){bgRemove.addEventListener("click",function(e){e.preventDefault();bgField.value="";bgField.dispatchEvent(new Event("input",{bubbles:true}));bgRemove.style.display="none"});if(!bgField.value)bgRemove.style.display="none"}'
+			. '}'
+
+			// --- Color controls ---
+			. 'var noColorText="' . esc_js( __( 'None', 'invizo-headless-mode' ) ) . '";'
+			. 'document.querySelectorAll(".ahm-color-control").forEach(function(control){'
+			. 'var colorField=control.querySelector("input[type=hidden]");'
+			. 'var picker=control.querySelector("input[type=color]");'
+			. 'var reset=control.querySelector(".ahm-reset-color");'
+			. 'var display=control.querySelector(".ahm-color-value");'
+			. 'function updateDisplay(){if(display)display.textContent=colorField.value||noColorText;if(picker)picker.classList.toggle("ahm-color-empty",!colorField.value)}'
+			. 'if(colorField&&picker){picker.addEventListener("input",function(){colorField.value=this.value;colorField.dispatchEvent(new Event("input",{bubbles:true}));updateDisplay()});colorField.addEventListener("input",updateDisplay)}'
+			. 'if(reset&&colorField&&picker){reset.addEventListener("click",function(){colorField.value="";picker.value="#ffffff";colorField.dispatchEvent(new Event("input",{bubbles:true}));updateDisplay()})}'
+			. '});'
+
 			// --- Live preview bindings ---
-			. 'var logoField=document.getElementById("advance_headless_mode_login_logo_url");'
-			. 'var logoW=document.getElementById("advance_headless_mode_login_logo_width");'
-			. 'var logoH=document.getElementById("advance_headless_mode_login_logo_height");'
-			. 'var primary=document.getElementById("advance_headless_mode_login_primary_color");'
-			. 'var btnText=document.getElementById("advance_headless_mode_login_button_text_color");'
-			. 'var bg=document.getElementById("advance_headless_mode_login_background_color");'
-			. 'var bgImg=document.getElementById("advance_headless_mode_login_background_image");'
-			. 'var hideBack=document.getElementById("advance_headless_mode_login_hide_back_link");'
-			. 'var cssField=document.getElementById("advance_headless_mode_login_custom_css");'
+			. 'var logoField=document.getElementById("invizo_headless_mode_login_logo_url");'
+			. 'var logoW=document.getElementById("invizo_headless_mode_login_logo_width");'
+			. 'var logoH=document.getElementById("invizo_headless_mode_login_logo_height");'
+			. 'var primary=document.getElementById("invizo_headless_mode_login_primary_color");'
+			. 'var btnText=document.getElementById("invizo_headless_mode_login_button_text_color");'
+			. 'var bg=document.getElementById("invizo_headless_mode_login_background_color");'
+			. 'var bgImg=document.getElementById("invizo_headless_mode_login_background_image");'
+			. 'var hideBack=document.getElementById("invizo_headless_mode_login_hide_back_link");'
 
 			. 'var defaultLogo=document.getElementById("ahm-pv-logo-img").getAttribute("src")||"";'
 			. 'function updatePreviewLogo(url){'
@@ -184,11 +216,6 @@ class Settings {
 			. 'if(btnText){pvBtn.style.color=btnText.value||""}'
 			. 'if(bg){pvWrap.style.backgroundColor=bg.value||""}'
 			. '}'
-			. 'function updatePreviewCss(){'
-			. 'var style=document.getElementById("ahm-pv-custom-css");'
-			. 'if(!style){style=document.createElement("style");style.id="ahm-pv-custom-css";document.head.appendChild(style)}'
-			. 'style.textContent=cssField?cssField.value:""'
-			. '}'
 			. 'function updatePreviewBackLink(){'
 			. 'var backWrap=document.getElementById("ahm-pv-back-wrap");'
 			. 'if(backWrap&&hideBack){backWrap.style.display=hideBack.checked?"none":""}'
@@ -202,14 +229,12 @@ class Settings {
 			. 'if(bg){bg.addEventListener("input",updatePreviewColors)}'
 			. 'if(bgImg){bgImg.addEventListener("input",updatePreviewBgImage)}'
 			. 'if(hideBack){hideBack.addEventListener("change",updatePreviewBackLink)}'
-			. 'if(cssField){cssField.addEventListener("input",updatePreviewCss)}'
 
 			. 'updatePreviewLogo(logoField?logoField.value:"");'
 			. 'updatePreviewLogoSize();'
 			. 'updatePreviewColors();'
 			. 'updatePreviewBgImage();'
 			. 'updatePreviewBackLink();'
-			. 'updatePreviewCss();'
 			. '})'
 			. '})();'
 		);
@@ -217,8 +242,8 @@ class Settings {
 
 	public static function register_page() {
 		add_options_page(
-			__( 'Advance Headless Mode', 'advance-headless-mode' ),
-			__( 'Headless Mode', 'advance-headless-mode' ),
+			__( 'Invizo Headless Mode', 'invizo-headless-mode' ),
+			__( 'Headless Mode', 'invizo-headless-mode' ),
 			'manage_options',
 			self::PAGE_SLUG,
 			array( __CLASS__, 'render_page' )
@@ -227,97 +252,97 @@ class Settings {
 
 	public static function register_settings() {
 		// --- General Section ---
-		add_settings_section( 'ahm_general', __( 'General', 'advance-headless-mode' ), '__return_empty_string', self::PAGE_SLUG );
+		add_settings_section( 'ahm_general', __( 'General', 'invizo-headless-mode' ), '__return_empty_string', self::PAGE_SLUG );
 
-		register_setting( self::OPTION_GROUP, 'advance_headless_mode_front_end_url', array( 'type' => 'string', 'sanitize_callback' => 'esc_url_raw', 'default' => '' ) );
-		add_settings_field( 'advance_headless_mode_front_end_url', __( 'Front-End URL', 'advance-headless-mode' ), array( __CLASS__, 'render_url_field' ), self::PAGE_SLUG, 'ahm_general' );
+		register_setting( self::OPTION_GROUP, 'invizo_headless_mode_front_end_url', array( 'type' => 'string', 'sanitize_callback' => 'esc_url_raw', 'default' => '' ) );
+		add_settings_field( 'invizo_headless_mode_front_end_url', __( 'Front-End URL', 'invizo-headless-mode' ), array( __CLASS__, 'render_url_field' ), self::PAGE_SLUG, 'ahm_general' );
 
-		register_setting( self::OPTION_GROUP, 'advance_headless_mode_custom_admin_slug', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_key', 'default' => '' ) );
-		add_settings_field( 'advance_headless_mode_custom_admin_slug', __( 'Custom Admin Slug', 'advance-headless-mode' ), array( __CLASS__, 'render_admin_slug_field' ), self::PAGE_SLUG, 'ahm_general' );
+		register_setting( self::OPTION_GROUP, 'invizo_headless_mode_custom_admin_slug', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_key', 'default' => '' ) );
+		add_settings_field( 'invizo_headless_mode_custom_admin_slug', __( 'Custom Admin Slug', 'invizo-headless-mode' ), array( __CLASS__, 'render_admin_slug_field' ), self::PAGE_SLUG, 'ahm_general' );
+
+		register_setting( self::OPTION_GROUP, 'invizo_headless_mode_disable_front_end', array( 'type' => 'boolean', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ), 'default' => true ) );
+		add_settings_field( 'invizo_headless_mode_disable_front_end', __( 'Disable Front-End', 'invizo-headless-mode' ), array( __CLASS__, 'render_checkbox_field' ), self::PAGE_SLUG, 'ahm_general', array( 'label_for' => 'invizo_headless_mode_disable_front_end', 'description' => __( 'Redirect non-admin, non-API front-end traffic to the headless front-end URL.', 'invizo-headless-mode' ) ) );
 
 		// --- CORS Section ---
-		add_settings_section( 'ahm_cors', __( 'CORS', 'advance-headless-mode' ), '__return_empty_string', self::PAGE_SLUG );
+		add_settings_section( 'ahm_cors', __( 'CORS', 'invizo-headless-mode' ), '__return_empty_string', self::PAGE_SLUG );
 
-		register_setting( self::OPTION_GROUP, 'advance_headless_mode_enable_cors', array( 'type' => 'boolean', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ), 'default' => true ) );
-		add_settings_field( 'advance_headless_mode_enable_cors', __( 'Enable CORS Headers', 'advance-headless-mode' ), array( __CLASS__, 'render_checkbox_field' ), self::PAGE_SLUG, 'ahm_cors', array( 'label_for' => 'advance_headless_mode_enable_cors' ) );
+		register_setting( self::OPTION_GROUP, 'invizo_headless_mode_enable_cors', array( 'type' => 'boolean', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ), 'default' => true ) );
+		add_settings_field( 'invizo_headless_mode_enable_cors', __( 'Enable CORS Headers', 'invizo-headless-mode' ), array( __CLASS__, 'render_checkbox_field' ), self::PAGE_SLUG, 'ahm_cors', array( 'label_for' => 'invizo_headless_mode_enable_cors' ) );
 
-		register_setting( self::OPTION_GROUP, 'advance_headless_mode_allowed_origins', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_textarea_field', 'default' => '' ) );
-		add_settings_field( 'advance_headless_mode_allowed_origins', __( 'Allowed Origins', 'advance-headless-mode' ), array( __CLASS__, 'render_textarea_field' ), self::PAGE_SLUG, 'ahm_cors', array( 'label_for' => 'advance_headless_mode_allowed_origins', 'description' => __( 'Additional origins (one per line). Leave empty to auto-allow the Front-End URL above.', 'advance-headless-mode' ) ) );
+		register_setting( self::OPTION_GROUP, 'invizo_headless_mode_allowed_origins', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_textarea_field', 'default' => '' ) );
+		add_settings_field( 'invizo_headless_mode_allowed_origins', __( 'Allowed Origins', 'invizo-headless-mode' ), array( __CLASS__, 'render_textarea_field' ), self::PAGE_SLUG, 'ahm_cors', array( 'label_for' => 'invizo_headless_mode_allowed_origins', 'description' => __( 'Additional origins (one per line). Leave empty to auto-allow the Front-End URL above.', 'invizo-headless-mode' ) ) );
 
 		// --- Preview Section ---
-		add_settings_section( 'ahm_preview', __( 'Preview', 'advance-headless-mode' ), '__return_empty_string', self::PAGE_SLUG );
+		add_settings_section( 'ahm_preview', __( 'Preview', 'invizo-headless-mode' ), '__return_empty_string', self::PAGE_SLUG );
 
-		register_setting( self::OPTION_GROUP, 'advance_headless_mode_enable_preview', array( 'type' => 'boolean', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ), 'default' => true ) );
-		add_settings_field( 'advance_headless_mode_enable_preview', __( 'Enable Draft Preview', 'advance-headless-mode' ), array( __CLASS__, 'render_checkbox_field' ), self::PAGE_SLUG, 'ahm_preview', array( 'label_for' => 'advance_headless_mode_enable_preview', 'description' => __( 'Allows editors to preview drafts via a secure token-based URL.', 'advance-headless-mode' ) ) );
+		register_setting( self::OPTION_GROUP, 'invizo_headless_mode_enable_preview', array( 'type' => 'boolean', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ), 'default' => true ) );
+		add_settings_field( 'invizo_headless_mode_enable_preview', __( 'Enable Draft Preview', 'invizo-headless-mode' ), array( __CLASS__, 'render_checkbox_field' ), self::PAGE_SLUG, 'ahm_preview', array( 'label_for' => 'invizo_headless_mode_enable_preview', 'description' => __( 'Allows editors to preview drafts via a secure token-based URL.', 'invizo-headless-mode' ) ) );
 
-		register_setting( self::OPTION_GROUP, 'advance_headless_mode_preview_secret', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field', 'default' => '' ) );
-		add_settings_field( 'advance_headless_mode_preview_secret', __( 'Preview Secret', 'advance-headless-mode' ), array( __CLASS__, 'render_preview_secret_field' ), self::PAGE_SLUG, 'ahm_preview', array( 'description' => __( 'Secret key used to sign preview tokens.', 'advance-headless-mode' ) ) );
+		register_setting( self::OPTION_GROUP, 'invizo_headless_mode_preview_secret', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field', 'default' => '' ) );
+		add_settings_field( 'invizo_headless_mode_preview_secret', __( 'Preview Secret', 'invizo-headless-mode' ), array( __CLASS__, 'render_preview_secret_field' ), self::PAGE_SLUG, 'ahm_preview', array( 'description' => __( 'Secret key used to sign preview tokens.', 'invizo-headless-mode' ) ) );
 
 		// --- Security Section ---
-		add_settings_section( 'ahm_security', __( 'Security', 'advance-headless-mode' ), '__return_empty_string', self::PAGE_SLUG );
+		add_settings_section( 'ahm_security', __( 'Security', 'invizo-headless-mode' ), '__return_empty_string', self::PAGE_SLUG );
 
-		register_setting( self::OPTION_GROUP, 'advance_headless_mode_disable_xmlrpc', array( 'type' => 'boolean', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ), 'default' => true ) );
-		add_settings_field( 'advance_headless_mode_disable_xmlrpc', __( 'Disable XML-RPC', 'advance-headless-mode' ), array( __CLASS__, 'render_checkbox_field' ), self::PAGE_SLUG, 'ahm_security', array( 'label_for' => 'advance_headless_mode_disable_xmlrpc' ) );
+		register_setting( self::OPTION_GROUP, 'invizo_headless_mode_disable_xmlrpc', array( 'type' => 'boolean', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ), 'default' => true ) );
+		add_settings_field( 'invizo_headless_mode_disable_xmlrpc', __( 'Disable XML-RPC', 'invizo-headless-mode' ), array( __CLASS__, 'render_checkbox_field' ), self::PAGE_SLUG, 'ahm_security', array( 'label_for' => 'invizo_headless_mode_disable_xmlrpc' ) );
 
-		register_setting( self::OPTION_GROUP, 'advance_headless_mode_hide_wp_version', array( 'type' => 'boolean', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ), 'default' => true ) );
-		add_settings_field( 'advance_headless_mode_hide_wp_version', __( 'Hide WordPress Version', 'advance-headless-mode' ), array( __CLASS__, 'render_checkbox_field' ), self::PAGE_SLUG, 'ahm_security', array( 'label_for' => 'advance_headless_mode_hide_wp_version' ) );
+		register_setting( self::OPTION_GROUP, 'invizo_headless_mode_hide_wp_version', array( 'type' => 'boolean', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ), 'default' => true ) );
+		add_settings_field( 'invizo_headless_mode_hide_wp_version', __( 'Hide WordPress Version', 'invizo-headless-mode' ), array( __CLASS__, 'render_checkbox_field' ), self::PAGE_SLUG, 'ahm_security', array( 'label_for' => 'invizo_headless_mode_hide_wp_version' ) );
 
-		register_setting( self::OPTION_GROUP, 'advance_headless_mode_disable_user_enum', array( 'type' => 'boolean', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ), 'default' => true ) );
-		add_settings_field( 'advance_headless_mode_disable_user_enum', __( 'Disable User Enumeration', 'advance-headless-mode' ), array( __CLASS__, 'render_checkbox_field' ), self::PAGE_SLUG, 'ahm_security', array( 'label_for' => 'advance_headless_mode_disable_user_enum' ) );
+		register_setting( self::OPTION_GROUP, 'invizo_headless_mode_disable_user_enum', array( 'type' => 'boolean', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ), 'default' => true ) );
+		add_settings_field( 'invizo_headless_mode_disable_user_enum', __( 'Disable User Enumeration', 'invizo-headless-mode' ), array( __CLASS__, 'render_checkbox_field' ), self::PAGE_SLUG, 'ahm_security', array( 'label_for' => 'invizo_headless_mode_disable_user_enum' ) );
 
 		// --- Discovery Section ---
-		add_settings_section( 'ahm_discovery', __( 'Front-End Discovery', 'advance-headless-mode' ), '__return_empty_string', self::PAGE_SLUG );
+		add_settings_section( 'ahm_discovery', __( 'Front-End Discovery', 'invizo-headless-mode' ), '__return_empty_string', self::PAGE_SLUG );
 
-		register_setting( self::OPTION_GROUP, 'advance_headless_mode_disable_feeds', array( 'type' => 'boolean', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ), 'default' => true ) );
-		add_settings_field( 'advance_headless_mode_disable_feeds', __( 'Disable RSS/Atom Feeds', 'advance-headless-mode' ), array( __CLASS__, 'render_checkbox_field' ), self::PAGE_SLUG, 'ahm_discovery', array( 'label_for' => 'advance_headless_mode_disable_feeds' ) );
+		register_setting( self::OPTION_GROUP, 'invizo_headless_mode_disable_feeds', array( 'type' => 'boolean', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ), 'default' => true ) );
+		add_settings_field( 'invizo_headless_mode_disable_feeds', __( 'Disable RSS/Atom Feeds', 'invizo-headless-mode' ), array( __CLASS__, 'render_checkbox_field' ), self::PAGE_SLUG, 'ahm_discovery', array( 'label_for' => 'invizo_headless_mode_disable_feeds' ) );
 
-		register_setting( self::OPTION_GROUP, 'advance_headless_mode_disable_discovery', array( 'type' => 'boolean', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ), 'default' => true ) );
-		add_settings_field( 'advance_headless_mode_disable_discovery', __( 'Disable RSD/WLW Manifest', 'advance-headless-mode' ), array( __CLASS__, 'render_checkbox_field' ), self::PAGE_SLUG, 'ahm_discovery', array( 'label_for' => 'advance_headless_mode_disable_discovery' ) );
+		register_setting( self::OPTION_GROUP, 'invizo_headless_mode_disable_discovery', array( 'type' => 'boolean', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ), 'default' => true ) );
+		add_settings_field( 'invizo_headless_mode_disable_discovery', __( 'Disable RSD/WLW Manifest', 'invizo-headless-mode' ), array( __CLASS__, 'render_checkbox_field' ), self::PAGE_SLUG, 'ahm_discovery', array( 'label_for' => 'invizo_headless_mode_disable_discovery' ) );
 
 		// --- Login/Logout Section ---
-		add_settings_section( 'ahm_login', __( 'Login / Logout', 'advance-headless-mode' ), '__return_empty_string', self::PAGE_SLUG );
+		add_settings_section( 'ahm_login', __( 'Login / Logout', 'invizo-headless-mode' ), '__return_empty_string', self::PAGE_SLUG );
 
-		register_setting( self::OPTION_GROUP, 'advance_headless_mode_redirect_login', array( 'type' => 'boolean', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ), 'default' => true ) );
-		add_settings_field( 'advance_headless_mode_redirect_login', __( 'Redirect Login to Admin', 'advance-headless-mode' ), array( __CLASS__, 'render_checkbox_field' ), self::PAGE_SLUG, 'ahm_login', array( 'label_for' => 'advance_headless_mode_redirect_login', 'description' => __( 'After login, redirect users to the WordPress admin instead of the default profile page.', 'advance-headless-mode' ) ) );
+		register_setting( self::OPTION_GROUP, 'invizo_headless_mode_redirect_login', array( 'type' => 'boolean', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ), 'default' => true ) );
+		add_settings_field( 'invizo_headless_mode_redirect_login', __( 'Redirect Login to Admin', 'invizo-headless-mode' ), array( __CLASS__, 'render_checkbox_field' ), self::PAGE_SLUG, 'ahm_login', array( 'label_for' => 'invizo_headless_mode_redirect_login', 'description' => __( 'After login, redirect users to the WordPress admin instead of the default profile page.', 'invizo-headless-mode' ) ) );
 
-		register_setting( self::OPTION_GROUP, 'advance_headless_mode_redirect_logout', array( 'type' => 'boolean', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ), 'default' => true ) );
-		add_settings_field( 'advance_headless_mode_redirect_logout', __( 'Redirect Logout to Front-End', 'advance-headless-mode' ), array( __CLASS__, 'render_checkbox_field' ), self::PAGE_SLUG, 'ahm_login', array( 'label_for' => 'advance_headless_mode_redirect_logout', 'description' => __( 'After logout, redirect users to the headless front-end instead of the WP login screen.', 'advance-headless-mode' ) ) );
+		register_setting( self::OPTION_GROUP, 'invizo_headless_mode_redirect_logout', array( 'type' => 'boolean', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ), 'default' => true ) );
+		add_settings_field( 'invizo_headless_mode_redirect_logout', __( 'Redirect Logout to Front-End', 'invizo-headless-mode' ), array( __CLASS__, 'render_checkbox_field' ), self::PAGE_SLUG, 'ahm_login', array( 'label_for' => 'invizo_headless_mode_redirect_logout', 'description' => __( 'After logout, redirect users to the headless front-end instead of the WP login screen.', 'invizo-headless-mode' ) ) );
 
 		// --- Permalinks Section ---
-		add_settings_section( 'ahm_permalinks', __( 'Permalinks', 'advance-headless-mode' ), '__return_empty_string', self::PAGE_SLUG );
+		add_settings_section( 'ahm_permalinks', __( 'Permalinks', 'invizo-headless-mode' ), '__return_empty_string', self::PAGE_SLUG );
 
-		register_setting( self::OPTION_GROUP, 'advance_headless_mode_restructure_permalinks', array( 'type' => 'boolean', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ), 'default' => false ) );
-		add_settings_field( 'advance_headless_mode_restructure_permalinks', __( 'Restructure Permalinks', 'advance-headless-mode' ), array( __CLASS__, 'render_checkbox_field' ), self::PAGE_SLUG, 'ahm_permalinks', array( 'label_for' => 'advance_headless_mode_restructure_permalinks', 'description' => __( 'Rewrite post permalinks to point at your headless front-end URL. Flush permalinks after changing.', 'advance-headless-mode' ) ) );
+		register_setting( self::OPTION_GROUP, 'invizo_headless_mode_restructure_permalinks', array( 'type' => 'boolean', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ), 'default' => false ) );
+		add_settings_field( 'invizo_headless_mode_restructure_permalinks', __( 'Restructure Permalinks', 'invizo-headless-mode' ), array( __CLASS__, 'render_checkbox_field' ), self::PAGE_SLUG, 'ahm_permalinks', array( 'label_for' => 'invizo_headless_mode_restructure_permalinks', 'description' => __( 'Rewrite post permalinks to point at your headless front-end URL. Flush permalinks after changing.', 'invizo-headless-mode' ) ) );
 
 		// --- Login Page Design Section ---
-		add_settings_section( 'ahm_login_design', __( 'Login Page Design', 'advance-headless-mode' ), array( __CLASS__, 'render_login_design_description' ), self::PAGE_SLUG );
+		add_settings_section( 'ahm_login_design', __( 'Login Page Design', 'invizo-headless-mode' ), array( __CLASS__, 'render_login_design_description' ), self::PAGE_SLUG );
 
-		register_setting( self::OPTION_GROUP, 'advance_headless_mode_login_logo_url', array( 'type' => 'string', 'sanitize_callback' => 'esc_url_raw', 'default' => '' ) );
-		add_settings_field( 'advance_headless_mode_login_logo_url', __( 'Login Logo', 'advance-headless-mode' ), array( __CLASS__, 'render_logo_uploader_field' ), self::PAGE_SLUG, 'ahm_login_design' );
+		register_setting( self::OPTION_GROUP, 'invizo_headless_mode_login_logo_url', array( 'type' => 'string', 'sanitize_callback' => 'esc_url_raw', 'default' => '' ) );
+		add_settings_field( 'invizo_headless_mode_login_logo_url', __( 'Login Logo', 'invizo-headless-mode' ), array( __CLASS__, 'render_logo_uploader_field' ), self::PAGE_SLUG, 'ahm_login_design' );
 
-		register_setting( self::OPTION_GROUP, 'advance_headless_mode_login_logo_width', array( 'type' => 'integer', 'sanitize_callback' => 'absint', 'default' => 0 ) );
-		add_settings_field( 'advance_headless_mode_login_logo_width', __( 'Logo Width (px)', 'advance-headless-mode' ), array( __CLASS__, 'render_number_field' ), self::PAGE_SLUG, 'ahm_login_design', array( 'label_for' => 'advance_headless_mode_login_logo_width', 'description' => __( 'Set to 0 for auto.', 'advance-headless-mode' ) ) );
+		register_setting( self::OPTION_GROUP, 'invizo_headless_mode_login_logo_width', array( 'type' => 'integer', 'sanitize_callback' => 'absint', 'default' => 0 ) );
+		add_settings_field( 'invizo_headless_mode_login_logo_width', __( 'Logo Width (px)', 'invizo-headless-mode' ), array( __CLASS__, 'render_number_field' ), self::PAGE_SLUG, 'ahm_login_design', array( 'label_for' => 'invizo_headless_mode_login_logo_width', 'description' => __( 'Set to 0 for auto.', 'invizo-headless-mode' ) ) );
 
-		register_setting( self::OPTION_GROUP, 'advance_headless_mode_login_logo_height', array( 'type' => 'integer', 'sanitize_callback' => 'absint', 'default' => 0 ) );
-		add_settings_field( 'advance_headless_mode_login_logo_height', __( 'Logo Height (px)', 'advance-headless-mode' ), array( __CLASS__, 'render_number_field' ), self::PAGE_SLUG, 'ahm_login_design', array( 'label_for' => 'advance_headless_mode_login_logo_height', 'description' => __( 'Set to 0 for auto.', 'advance-headless-mode' ) ) );
+		register_setting( self::OPTION_GROUP, 'invizo_headless_mode_login_logo_height', array( 'type' => 'integer', 'sanitize_callback' => 'absint', 'default' => 0 ) );
+		add_settings_field( 'invizo_headless_mode_login_logo_height', __( 'Logo Height (px)', 'invizo-headless-mode' ), array( __CLASS__, 'render_number_field' ), self::PAGE_SLUG, 'ahm_login_design', array( 'label_for' => 'invizo_headless_mode_login_logo_height', 'description' => __( 'Set to 0 for auto.', 'invizo-headless-mode' ) ) );
 
-		register_setting( self::OPTION_GROUP, 'advance_headless_mode_login_primary_color', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_hex_color', 'default' => '' ) );
-		add_settings_field( 'advance_headless_mode_login_primary_color', __( 'Primary Color', 'advance-headless-mode' ), array( __CLASS__, 'render_color_field' ), self::PAGE_SLUG, 'ahm_login_design', array( 'label_for' => 'advance_headless_mode_login_primary_color', 'description' => __( 'Used for the login button and links.', 'advance-headless-mode' ) ) );
+		register_setting( self::OPTION_GROUP, 'invizo_headless_mode_login_primary_color', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_hex_color', 'default' => '' ) );
+		add_settings_field( 'invizo_headless_mode_login_primary_color', __( 'Primary Color', 'invizo-headless-mode' ), array( __CLASS__, 'render_color_field' ), self::PAGE_SLUG, 'ahm_login_design', array( 'label_for' => 'invizo_headless_mode_login_primary_color', 'description' => __( 'Used for the login button and links.', 'invizo-headless-mode' ) ) );
 
-		register_setting( self::OPTION_GROUP, 'advance_headless_mode_login_button_text_color', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_hex_color', 'default' => '' ) );
-		add_settings_field( 'advance_headless_mode_login_button_text_color', __( 'Button Text Color', 'advance-headless-mode' ), array( __CLASS__, 'render_color_field' ), self::PAGE_SLUG, 'ahm_login_design', array( 'label_for' => 'advance_headless_mode_login_button_text_color', 'description' => __( 'Text color for the login button.', 'advance-headless-mode' ) ) );
+		register_setting( self::OPTION_GROUP, 'invizo_headless_mode_login_button_text_color', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_hex_color', 'default' => '' ) );
+		add_settings_field( 'invizo_headless_mode_login_button_text_color', __( 'Button Text Color', 'invizo-headless-mode' ), array( __CLASS__, 'render_color_field' ), self::PAGE_SLUG, 'ahm_login_design', array( 'label_for' => 'invizo_headless_mode_login_button_text_color', 'description' => __( 'Text color for the login button.', 'invizo-headless-mode' ) ) );
 
-		register_setting( self::OPTION_GROUP, 'advance_headless_mode_login_background_color', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_hex_color', 'default' => '' ) );
-		add_settings_field( 'advance_headless_mode_login_background_color', __( 'Background Color', 'advance-headless-mode' ), array( __CLASS__, 'render_color_field' ), self::PAGE_SLUG, 'ahm_login_design', array( 'label_for' => 'advance_headless_mode_login_background_color', 'description' => __( 'Login page background color.', 'advance-headless-mode' ) ) );
+		register_setting( self::OPTION_GROUP, 'invizo_headless_mode_login_background_color', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_hex_color', 'default' => '' ) );
+		add_settings_field( 'invizo_headless_mode_login_background_color', __( 'Background Color', 'invizo-headless-mode' ), array( __CLASS__, 'render_color_field' ), self::PAGE_SLUG, 'ahm_login_design', array( 'label_for' => 'invizo_headless_mode_login_background_color', 'description' => __( 'Login page background color.', 'invizo-headless-mode' ) ) );
 
-		register_setting( self::OPTION_GROUP, 'advance_headless_mode_login_background_image', array( 'type' => 'string', 'sanitize_callback' => 'esc_url_raw', 'default' => '' ) );
-		add_settings_field( 'advance_headless_mode_login_background_image', __( 'Background Image', 'advance-headless-mode' ), array( __CLASS__, 'render_bg_image_field' ), self::PAGE_SLUG, 'ahm_login_design', array( 'label_for' => 'advance_headless_mode_login_background_image', 'description' => __( 'Optional background image for the login page body.', 'advance-headless-mode' ) ) );
+		register_setting( self::OPTION_GROUP, 'invizo_headless_mode_login_background_image', array( 'type' => 'string', 'sanitize_callback' => 'esc_url_raw', 'default' => '' ) );
+		add_settings_field( 'invizo_headless_mode_login_background_image', __( 'Background Image', 'invizo-headless-mode' ), array( __CLASS__, 'render_bg_image_field' ), self::PAGE_SLUG, 'ahm_login_design', array( 'label_for' => 'invizo_headless_mode_login_background_image', 'description' => __( 'Optional background image for the login page body.', 'invizo-headless-mode' ) ) );
 
-		register_setting( self::OPTION_GROUP, 'advance_headless_mode_login_hide_back_link', array( 'type' => 'boolean', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ), 'default' => false ) );
-		add_settings_field( 'advance_headless_mode_login_hide_back_link', __( 'Hide "Back to site" Link', 'advance-headless-mode' ), array( __CLASS__, 'render_checkbox_field' ), self::PAGE_SLUG, 'ahm_login_design', array( 'label_for' => 'advance_headless_mode_login_hide_back_link', 'description' => __( 'Remove the "Go to site" link at the bottom of the login page.', 'advance-headless-mode' ) ) );
-
-		register_setting( self::OPTION_GROUP, 'advance_headless_mode_login_custom_css', array( 'type' => 'string', 'sanitize_callback' => 'wp_strip_all_tags', 'default' => '' ) );
-		add_settings_field( 'advance_headless_mode_login_custom_css', __( 'Custom CSS', 'advance-headless-mode' ), array( __CLASS__, 'render_textarea_field' ), self::PAGE_SLUG, 'ahm_login_design', array( 'label_for' => 'advance_headless_mode_login_custom_css', 'description' => __( 'Additional CSS for the login page.', 'advance-headless-mode' ) ) );
+		register_setting( self::OPTION_GROUP, 'invizo_headless_mode_login_hide_back_link', array( 'type' => 'boolean', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ), 'default' => false ) );
+		add_settings_field( 'invizo_headless_mode_login_hide_back_link', __( 'Hide "Back to site" Link', 'invizo-headless-mode' ), array( __CLASS__, 'render_checkbox_field' ), self::PAGE_SLUG, 'ahm_login_design', array( 'label_for' => 'invizo_headless_mode_login_hide_back_link', 'description' => __( 'Remove the "Go to site" link at the bottom of the login page.', 'invizo-headless-mode' ) ) );
 	}
 
 	// -------------------------------------------------------------------------
@@ -329,8 +354,8 @@ class Settings {
 		$active_tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'general';
 
 		$tabs = array(
-			'general'      => __( 'General', 'advance-headless-mode' ),
-			'login-design' => __( 'Login Page Customization', 'advance-headless-mode' ),
+			'general'      => __( 'General', 'invizo-headless-mode' ),
+			'login-design' => __( 'Login Page Customization', 'invizo-headless-mode' ),
 		);
 		?>
 		<div class="wrap">
@@ -407,13 +432,13 @@ class Settings {
 	}
 
 	private static function render_login_preview_panel() {
-		$logo_url    = get_option( 'advance_headless_mode_login_logo_url', '' );
-		$logo_width  = absint( get_option( 'advance_headless_mode_login_logo_width', 0 ) );
-		$logo_height = absint( get_option( 'advance_headless_mode_login_logo_height', 0 ) );
-		$primary     = get_option( 'advance_headless_mode_login_primary_color', '' );
-		$btn_text    = get_option( 'advance_headless_mode_login_button_text_color', '' );
-		$bg          = get_option( 'advance_headless_mode_login_background_color', '' );
-		$hide_back   = get_option( 'advance_headless_mode_login_hide_back_link', false );
+		$logo_url    = get_option( 'invizo_headless_mode_login_logo_url', '' );
+		$logo_width  = absint( get_option( 'invizo_headless_mode_login_logo_width', 0 ) );
+		$logo_height = absint( get_option( 'invizo_headless_mode_login_logo_height', 0 ) );
+		$primary     = get_option( 'invizo_headless_mode_login_primary_color', '' );
+		$btn_text    = get_option( 'invizo_headless_mode_login_button_text_color', '' );
+		$bg          = get_option( 'invizo_headless_mode_login_background_color', '' );
+		$hide_back   = get_option( 'invizo_headless_mode_login_hide_back_link', false );
 		$site_name   = get_bloginfo( 'name', 'display' );
 		$default_logo = admin_url( 'images/wordpress-logo.svg' );
 
@@ -430,35 +455,35 @@ class Settings {
 			$img_style .= 'height:' . $logo_height . 'px;';
 		}
 		?>
-		<?php $bg_img = get_option( 'advance_headless_mode_login_background_image', '' ); ?>
+		<?php $bg_img = get_option( 'invizo_headless_mode_login_background_image', '' ); ?>
 		<div class="ahm-preview-wrap" id="ahm-preview-wrap"
 			 style="<?php echo ! empty( $bg ) ? 'background-color:' . esc_attr( $bg ) . ';' : ''; ?><?php echo ! empty( $bg_img ) ? 'background-image:url(' . esc_url( $bg_img ) . ');background-size:cover;background-position:center;' : ''; ?>">
 			<h4 style="margin:0 0 12px;font-size:13px;text-transform:uppercase;color:#3c434a;">
-				<?php esc_html_e( 'Live Preview', 'advance-headless-mode' ); ?>
+				<?php esc_html_e( 'Live Preview', 'invizo-headless-mode' ); ?>
 			</h4>
 
 			<div class="ahm-preview-logo" id="ahm-pv-logo-wrap">
 				<img id="ahm-pv-logo-img"
 					 src="<?php echo esc_url( $display_logo ); ?>"
-					 alt="<?php esc_attr_e( 'Logo preview', 'advance-headless-mode' ); ?>"
+					 alt="<?php esc_attr_e( 'Logo preview', 'invizo-headless-mode' ); ?>"
 					 style="<?php echo esc_attr( $img_style ); ?>" />
 			</div>
 
 			<div class="ahm-preview-form">
-				<label for="ahm-pv-user"><?php esc_html_e( 'Username or Email Address', 'advance-headless-mode' ); ?></label>
+				<label for="ahm-pv-user"><?php esc_html_e( 'Username or Email Address', 'invizo-headless-mode' ); ?></label>
 				<input type="text" id="ahm-pv-user" value="admin@example.com" readonly />
 
-				<label for="ahm-pv-pass"><?php esc_html_e( 'Password', 'advance-headless-mode' ); ?></label>
+				<label for="ahm-pv-pass"><?php esc_html_e( 'Password', 'invizo-headless-mode' ); ?></label>
 				<input type="password" id="ahm-pv-pass" value="password" readonly />
 
 				<button type="button" class="ahm-preview-btn" id="ahm-pv-btn"
 						style="<?php echo ! empty( $primary ) ? 'background:' . esc_attr( $primary ) . ';' : ''; ?><?php echo ! empty( $btn_text ) ? 'color:' . esc_attr( $btn_text ) . ';' : ''; ?>">
-					<?php esc_html_e( 'Log In', 'advance-headless-mode' ); ?>
+					<?php esc_html_e( 'Log In', 'invizo-headless-mode' ); ?>
 				</button>
 
 				<div class="ahm-preview-links">
 					<a href="#" id="ahm-pv-link" style="<?php echo ! empty( $primary ) ? 'color:' . esc_attr( $primary ) . ';' : ''; ?>">
-						<?php esc_html_e( 'Lost your password?', 'advance-headless-mode' ); ?>
+						<?php esc_html_e( 'Lost your password?', 'invizo-headless-mode' ); ?>
 					</a>
 				</div>
 				<div class="ahm-preview-links ahm-preview-back" id="ahm-pv-back-wrap" style="<?php echo ! empty( $hide_back ) ? 'display:none;' : ''; ?>">
@@ -466,7 +491,7 @@ class Settings {
 						&larr;
 						<?php
 						/* translators: %s: Site name. */
-						echo esc_html( sprintf( __( 'Go to %s', 'advance-headless-mode' ), $site_name ) );
+						echo esc_html( sprintf( __( 'Go to %s', 'invizo-headless-mode' ), $site_name ) );
 						?>
 					</a>
 				</div>
@@ -480,7 +505,7 @@ class Settings {
 	// -------------------------------------------------------------------------
 
 	public static function render_login_design_description() {
-		echo '<p>' . esc_html__( 'Brand your WordPress login page. Changes appear live in the preview panel.', 'advance-headless-mode' ) . '</p>';
+		echo '<p>' . esc_html__( 'Brand your WordPress login page. Changes appear live in the preview panel.', 'invizo-headless-mode' ) . '</p>';
 	}
 
 	// -------------------------------------------------------------------------
@@ -488,17 +513,17 @@ class Settings {
 	// -------------------------------------------------------------------------
 
 	public static function render_url_field() {
-		$value = get_option( 'advance_headless_mode_front_end_url', '' );
-		printf( '<input type="url" name="advance_headless_mode_front_end_url" id="advance_headless_mode_front_end_url" value="%s" class="regular-text" placeholder="%s" />', esc_attr( $value ), esc_attr__( 'https://my-frontend.com', 'advance-headless-mode' ) );
-		echo '<p class="description">' . esc_html__( 'All non-admin, non-API traffic will be redirected to this URL.', 'advance-headless-mode' ) . '</p>';
+		$value = get_option( 'invizo_headless_mode_front_end_url', '' );
+		printf( '<input type="url" name="invizo_headless_mode_front_end_url" id="invizo_headless_mode_front_end_url" value="%s" class="regular-text" placeholder="%s" />', esc_attr( $value ), esc_attr__( 'https://my-frontend.com', 'invizo-headless-mode' ) );
+		echo '<p class="description">' . esc_html__( 'All non-admin, non-API traffic will be redirected to this URL.', 'invizo-headless-mode' ) . '</p>';
 	}
 
 	public static function render_admin_slug_field() {
-		$value = get_option( 'advance_headless_mode_custom_admin_slug', '' );
-		printf( '<input type="text" name="advance_headless_mode_custom_admin_slug" id="advance_headless_mode_custom_admin_slug" value="%s" class="regular-text" placeholder="%s" />', esc_attr( $value ), esc_attr__( 'manage', 'advance-headless-mode' ) );
-		echo '<p class="description">' . esc_html__( 'Replace "wp-admin" with a custom slug (e.g., "manage"). Leave empty to keep the default. Flush permalinks after changing.', 'advance-headless-mode' ) . '</p>';
+		$value = get_option( 'invizo_headless_mode_custom_admin_slug', '' );
+		printf( '<input type="text" name="invizo_headless_mode_custom_admin_slug" id="invizo_headless_mode_custom_admin_slug" value="%s" class="regular-text" placeholder="%s" />', esc_attr( $value ), esc_attr__( 'manage', 'invizo-headless-mode' ) );
+		echo '<p class="description">' . esc_html__( 'Replace "wp-admin" with a custom slug (e.g., "manage"). Leave empty to keep the default. Flush permalinks after changing.', 'invizo-headless-mode' ) . '</p>';
 		if ( ! empty( $value ) ) {
-			echo '<p class="description"><strong>' . esc_html__( 'Your admin URL:', 'advance-headless-mode' ) . '</strong> <code>' . esc_html( home_url( '/' . $value . '/' ) ) . '</code></p>';
+			echo '<p class="description"><strong>' . esc_html__( 'Your admin URL:', 'invizo-headless-mode' ) . '</strong> <code>' . esc_html( home_url( '/' . $value . '/' ) ) . '</code></p>';
 		}
 	}
 
@@ -521,25 +546,24 @@ class Settings {
 	}
 
 	public static function render_preview_secret_field( $args ) {
-		$value = get_option( 'advance_headless_mode_preview_secret', '' );
-		printf( '<input type="text" name="advance_headless_mode_preview_secret" id="advance_headless_mode_preview_secret" value="%s" class="large-text code" readonly />', esc_attr( $value ) );
-		echo '<button type="button" class="button" id="ahm-regenerate-secret">' . esc_html__( 'Regenerate', 'advance-headless-mode' ) . '</button>';
-		echo '<script>document.getElementById("ahm-regenerate-secret").addEventListener("click",function(){var c="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789",s="";for(var i=0;i<32;i++)s+=c.charAt(Math.floor(Math.random()*c.length));document.getElementById("advance_headless_mode_preview_secret").value=s})</script>';
+		$value = get_option( 'invizo_headless_mode_preview_secret', '' );
+		printf( '<input type="text" name="invizo_headless_mode_preview_secret" id="invizo_headless_mode_preview_secret" value="%s" class="large-text code" readonly />', esc_attr( $value ) );
+		echo '<button type="button" class="button" id="ahm-regenerate-secret">' . esc_html__( 'Regenerate', 'invizo-headless-mode' ) . '</button>';
 		if ( ! empty( $args['description'] ) ) {
 			echo '<p class="description">' . esc_html( $args['description'] ) . '</p>';
 		}
 	}
 
 	public static function render_logo_uploader_field() {
-		$value = get_option( 'advance_headless_mode_login_logo_url', '' );
+		$value = get_option( 'invizo_headless_mode_login_logo_url', '' );
 		?>
 		<div>
-			<input type="hidden" name="advance_headless_mode_login_logo_url" id="advance_headless_mode_login_logo_url" value="<?php echo esc_attr( $value ); ?>" />
-			<button type="button" class="button ahm-upload-logo-btn" id="ahm-upload-logo-btn"><span class="dashicons dashicons-format-image"></span> <?php esc_html_e( 'Select Logo', 'advance-headless-mode' ); ?></button>
-			<button type="button" class="button button-link-delete" id="ahm-remove-logo-btn"><?php esc_html_e( 'Remove', 'advance-headless-mode' ); ?></button>
-			<p style="margin-top:10px"><img id="ahm-logo-preview" src="<?php echo esc_url( $value ); ?>" alt="<?php esc_attr_e( 'Login logo preview', 'advance-headless-mode' ); ?>" style="max-height:120px;max-width:320px;object-fit:contain;background:#f0f0f1;padding:8px;border-radius:4px" /></p>
+			<input type="hidden" name="invizo_headless_mode_login_logo_url" id="invizo_headless_mode_login_logo_url" value="<?php echo esc_attr( $value ); ?>" />
+			<button type="button" class="button ahm-upload-logo-btn" id="ahm-upload-logo-btn"><span class="dashicons dashicons-format-image"></span> <?php esc_html_e( 'Select Logo', 'invizo-headless-mode' ); ?></button>
+			<button type="button" class="button button-link-delete" id="ahm-remove-logo-btn"><?php esc_html_e( 'Remove', 'invizo-headless-mode' ); ?></button>
+			<p style="margin-top:10px"><img id="ahm-logo-preview" src="<?php echo esc_url( $value ); ?>" alt="<?php esc_attr_e( 'Login logo preview', 'invizo-headless-mode' ); ?>" style="max-height:120px;max-width:320px;object-fit:contain;background:#f0f0f1;padding:8px;border-radius:4px" /></p>
 		</div>
-		<p class="description"><?php esc_html_e( 'Recommended size: 320 x 120 px or smaller. Leave empty to use the default WordPress logo.', 'advance-headless-mode' ); ?></p>
+		<p class="description"><?php esc_html_e( 'Recommended size: 320 x 120 px or smaller. Leave empty to use the default WordPress logo.', 'invizo-headless-mode' ); ?></p>
 		<?php
 	}
 
@@ -558,26 +582,9 @@ class Settings {
 		?>
 		<div>
 			<input type="hidden" name="<?php echo esc_attr( $option_name ); ?>" id="<?php echo esc_attr( $option_name ); ?>" value="<?php echo esc_attr( $value ); ?>" />
-			<button type="button" class="button ahm-upload-bg-btn"><span class="dashicons dashicons-format-image"></span> <?php esc_html_e( 'Select Image', 'advance-headless-mode' ); ?></button>
-			<button type="button" class="button button-link-delete ahm-remove-bg-btn"><?php esc_html_e( 'Remove', 'advance-headless-mode' ); ?></button>
+			<button type="button" class="button ahm-upload-bg-btn"><span class="dashicons dashicons-format-image"></span> <?php esc_html_e( 'Select Image', 'invizo-headless-mode' ); ?></button>
+			<button type="button" class="button button-link-delete ahm-remove-bg-btn"><?php esc_html_e( 'Remove', 'invizo-headless-mode' ); ?></button>
 		</div>
-		<script>
-			(function(){
-				var frame;
-				var btn=document.querySelector(".ahm-upload-bg-btn");
-				var fld=document.getElementById(<?php echo wp_json_encode( $option_name ); ?>);
-				var rmv=document.querySelector(".ahm-remove-bg-btn");
-				if(btn&&fld){
-					btn.addEventListener("click",function(e){e.preventDefault();
-						if(frame){frame.open();return;}
-						frame=wp.media({title:<?php echo wp_json_encode( __( 'Choose Background Image', 'advance-headless-mode' ) ); ?>,button:{text:<?php echo wp_json_encode( __( 'Use this image', 'advance-headless-mode' ) ); ?>},multiple:false,library:{type:"image"}});
-						frame.on("select",function(){var a=frame.state().get("selection").first().toJSON();fld.value=a.url;fld.dispatchEvent(new Event("input",{bubbles:true}));if(rmv)rmv.style.display="inline-block"});
-						frame.open()
-					});
-					if(rmv){rmv.addEventListener("click",function(e){e.preventDefault();fld.value="";fld.dispatchEvent(new Event("input",{bubbles:true}));rmv.style.display="none"});if(!fld.value)rmv.style.display="none"}
-				}
-			})();
-		</script>
 		<?php
 		if ( ! empty( $args['description'] ) ) {
 			echo '<p class="description">' . esc_html( $args['description'] ) . '</p>';
@@ -595,40 +602,11 @@ class Settings {
 		<span class="ahm-color-control" style="display:inline-flex;align-items:center;gap:6px">
 			<input type="hidden" name="<?php echo esc_attr( $option_name ); ?>" id="<?php echo esc_attr( $option_name ); ?>" value="<?php echo esc_attr( $value ); ?>" />
 			<input type="color" id="<?php echo esc_attr( $picker_id ); ?>" value="<?php echo esc_attr( $picker_value ); ?>" class="ahm-color-input<?php echo esc_attr( $empty_class ); ?>" aria-label="<?php echo esc_attr( $args['label_for'] ); ?>" />
-			<code class="ahm-color-value"><?php echo ! empty( $value ) ? esc_html( $value ) : esc_html__( 'None', 'advance-headless-mode' ); ?></code>
-			<button type="button" class="button button-small ahm-reset-color" data-target="<?php echo esc_attr( $option_name ); ?>" title="<?php esc_attr_e( 'Reset color', 'advance-headless-mode' ); ?>">
+			<code class="ahm-color-value"><?php echo ! empty( $value ) ? esc_html( $value ) : esc_html__( 'None', 'invizo-headless-mode' ); ?></code>
+			<button type="button" class="button button-small ahm-reset-color" data-target="<?php echo esc_attr( $option_name ); ?>" title="<?php esc_attr_e( 'Reset color', 'invizo-headless-mode' ); ?>">
 				<span class="dashicons dashicons-undo"></span>
 			</button>
 		</span>
-		<script>
-			(function(){
-				var field=document.getElementById(<?php echo wp_json_encode( $option_name ); ?>);
-				var picker=document.getElementById(<?php echo wp_json_encode( $picker_id ); ?>);
-				var reset=document.querySelector('.ahm-reset-color[data-target="<?php echo esc_js( $option_name ); ?>"]');
-				var none=<?php echo wp_json_encode( __( 'None', 'advance-headless-mode' ) ); ?>;
-				function updateDisplay(){
-					var d=field.parentNode.querySelector(".ahm-color-value");
-					if(d)d.textContent=field.value||none;
-					if(picker)picker.classList.toggle("ahm-color-empty",!field.value);
-				}
-				if(field&&picker){
-					picker.addEventListener("input",function(){
-						field.value=this.value;
-						field.dispatchEvent(new Event("input",{bubbles:true}));
-						updateDisplay();
-					});
-					field.addEventListener("input",updateDisplay);
-				}
-				if(reset&&field&&picker){
-					reset.addEventListener("click",function(){
-						field.value="";
-						picker.value="#ffffff";
-						field.dispatchEvent(new Event("input",{bubbles:true}));
-						updateDisplay();
-					});
-				}
-			})();
-		</script>
 		<?php
 		if ( ! empty( $args['description'] ) ) {
 			echo '<p class="description">' . esc_html( $args['description'] ) . '</p>';

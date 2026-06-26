@@ -2,40 +2,39 @@
 /**
  * Uninstall handler.
  *
- * @package AdvanceHeadlessMode
+ * @package InvizoHeadlessMode
  */
 
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
-$advance_headless_mode_options = array(
-	'advance_headless_mode_front_end_url',
-	'advance_headless_mode_custom_admin_slug',
-	'advance_headless_mode_enable_cors',
-	'advance_headless_mode_allowed_origins',
-	'advance_headless_mode_enable_preview',
-	'advance_headless_mode_preview_secret',
-	'advance_headless_mode_disable_xmlrpc',
-	'advance_headless_mode_hide_wp_version',
-	'advance_headless_mode_disable_user_enum',
-	'advance_headless_mode_disable_feeds',
-	'advance_headless_mode_disable_discovery',
-	'advance_headless_mode_redirect_login',
-	'advance_headless_mode_redirect_logout',
-	'advance_headless_mode_restructure_permalinks',
-	'advance_headless_mode_login_logo_url',
-	'advance_headless_mode_login_logo_width',
-	'advance_headless_mode_login_logo_height',
-	'advance_headless_mode_login_primary_color',
-	'advance_headless_mode_login_button_text_color',
-	'advance_headless_mode_login_background_color',
-	'advance_headless_mode_login_background_image',
-	'advance_headless_mode_login_hide_back_link',
-	'advance_headless_mode_login_custom_css',
-	'advance_headless_mode_version',
+$invizo_headless_mode_options = array(
+	'invizo_headless_mode_front_end_url',
+	'invizo_headless_mode_custom_admin_slug',
+	'invizo_headless_mode_enable_cors',
+	'invizo_headless_mode_allowed_origins',
+	'invizo_headless_mode_enable_preview',
+	'invizo_headless_mode_preview_secret',
+	'invizo_headless_mode_disable_xmlrpc',
+	'invizo_headless_mode_hide_wp_version',
+	'invizo_headless_mode_disable_user_enum',
+	'invizo_headless_mode_disable_feeds',
+	'invizo_headless_mode_disable_discovery',
+	'invizo_headless_mode_redirect_login',
+	'invizo_headless_mode_redirect_logout',
+	'invizo_headless_mode_restructure_permalinks',
+	'invizo_headless_mode_login_logo_url',
+	'invizo_headless_mode_login_logo_width',
+	'invizo_headless_mode_login_logo_height',
+	'invizo_headless_mode_login_primary_color',
+	'invizo_headless_mode_login_button_text_color',
+	'invizo_headless_mode_login_background_color',
+	'invizo_headless_mode_login_background_image',
+	'invizo_headless_mode_login_hide_back_link',
+	'invizo_headless_mode_version',
 );
 
-foreach ( $advance_headless_mode_options as $advance_headless_mode_option ) {
-	delete_option( $advance_headless_mode_option );
+foreach ( $invizo_headless_mode_options as $invizo_headless_mode_option ) {
+	delete_option( $invizo_headless_mode_option );
 }

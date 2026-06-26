@@ -2,10 +2,10 @@
 /**
  * CORS header handler.
  *
- * @package AdvanceHeadlessMode
+ * @package InvizoHeadlessMode
  */
 
-namespace AdvanceHeadlessMode;
+namespace InvizoHeadlessMode;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -20,7 +20,7 @@ class CORS {
 	 * Initialize hooks.
 	 */
 	public static function init() {
-		$enabled = get_option( 'advance_headless_mode_enable_cors', '1' );
+		$enabled = get_option( 'invizo_headless_mode_enable_cors', '1' );
 		if ( in_array( $enabled, array( false, 0, '0' ), true ) ) {
 			return;
 		}
@@ -111,8 +111,8 @@ class CORS {
 	 * @return string Empty string if no valid origin configured.
 	 */
 	private static function get_origin() {
-		$front_end_url = get_option( 'advance_headless_mode_front_end_url', '' );
-		$custom_origins = get_option( 'advance_headless_mode_allowed_origins', '' );
+		$front_end_url = get_option( 'invizo_headless_mode_front_end_url', '' );
+		$custom_origins = get_option( 'invizo_headless_mode_allowed_origins', '' );
 
 		$request_origin = '';
 		if ( isset( $_SERVER['HTTP_ORIGIN'] ) ) {

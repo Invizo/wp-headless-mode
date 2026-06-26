@@ -1,5 +1,5 @@
 {
-  "name": "invizo/advance-headless-mode",
+  "name": "invizo/invizo-headless-mode",
   "description": "Transforms WordPress into a headless CMS with CORS, preview support, and security hardening.",
   "type": "wordpress-plugin",
   "license": "GPL-2.0-or-later",
@@ -8,7 +8,7 @@
   },
   "autoload": {
     "psr-4": {
-      "AdvanceHeadlessMode\\": "src/"
+      "InvizoHeadlessMode\\": "src/"
     }
   },
   "config": {

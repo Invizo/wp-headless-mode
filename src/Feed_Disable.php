@@ -2,10 +2,10 @@
 /**
  * Front-end discovery disabler.
  *
- * @package AdvanceHeadlessMode
+ * @package InvizoHeadlessMode
  */
 
-namespace AdvanceHeadlessMode;
+namespace InvizoHeadlessMode;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -21,7 +21,7 @@ class Feed_Disable {
 	 * Initialize hooks.
 	 */
 	public static function init() {
-		if ( self::option_enabled( 'advance_headless_mode_disable_feeds' ) ) {
+		if ( self::option_enabled( 'invizo_headless_mode_disable_feeds' ) ) {
 			add_action( 'init', array( __CLASS__, 'maybe_disable_feed_request' ), 0 );
 			add_action( 'do_feed', array( __CLASS__, 'disable_feeds' ), -1 );
 			add_action( 'do_feed_rdf', array( __CLASS__, 'disable_feeds' ), -1 );
@@ -34,7 +34,7 @@ class Feed_Disable {
 			remove_action( 'wp_head', 'feed_links_extra', 3 );
 		}
 
-		if ( self::option_enabled( 'advance_headless_mode_disable_discovery' ) ) {
+		if ( self::option_enabled( 'invizo_headless_mode_disable_discovery' ) ) {
 			remove_action( 'wp_head', 'rsd_link' );
 			remove_action( 'wp_head', 'wlwmanifest_link' );
 			remove_action( 'wp_head', 'rest_output_link_wp_head' );
@@ -54,7 +54,7 @@ class Feed_Disable {
 	public static function disable_feeds() {
 		status_header( 404 );
 		nocache_headers();
-		wp_die( esc_html__( 'No feeds available.', 'advance-headless-mode' ), '', array( 'response' => 404 ) );
+		wp_die( esc_html__( 'No feeds available.', 'invizo-headless-mode' ), '', array( 'response' => 404 ) );
 	}
 
 	/**

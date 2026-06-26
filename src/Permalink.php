@@ -2,10 +2,10 @@
 /**
  * Permalink restructuring handler.
  *
- * @package AdvanceHeadlessMode
+ * @package InvizoHeadlessMode
  */
 
-namespace AdvanceHeadlessMode;
+namespace InvizoHeadlessMode;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -20,7 +20,7 @@ class Permalink {
 	 * Initialize hooks.
 	 */
 	public static function init() {
-		$enabled = get_option( 'advance_headless_mode_restructure_permalinks', false );
+		$enabled = get_option( 'invizo_headless_mode_restructure_permalinks', false );
 		if ( ! $enabled ) {
 			return;
 		}
@@ -41,7 +41,7 @@ class Permalink {
 	 * @return string
 	 */
 	public static function rewrite_permalink( $url, $post, $leavename ) {
-		$front_end_url = get_option( 'advance_headless_mode_front_end_url', '' );
+		$front_end_url = get_option( 'invizo_headless_mode_front_end_url', '' );
 		if ( empty( $front_end_url ) ) {
 			return $url;
 		}
@@ -60,7 +60,7 @@ class Permalink {
 	 * @return string
 	 */
 	public static function rewrite_term_link( $url, $term, $taxonomy ) {
-		$front_end_url = get_option( 'advance_headless_mode_front_end_url', '' );
+		$front_end_url = get_option( 'invizo_headless_mode_front_end_url', '' );
 		if ( empty( $front_end_url ) ) {
 			return $url;
 		}
@@ -83,7 +83,7 @@ class Permalink {
 			return $url;
 		}
 
-		$front_end_url = get_option( 'advance_headless_mode_front_end_url', '' );
+		$front_end_url = get_option( 'invizo_headless_mode_front_end_url', '' );
 		if ( empty( $front_end_url ) ) {
 			return $url;
 		}

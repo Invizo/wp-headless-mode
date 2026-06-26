@@ -2,10 +2,10 @@
 /**
  * Draft preview handler.
  *
- * @package AdvanceHeadlessMode
+ * @package InvizoHeadlessMode
  */
 
-namespace AdvanceHeadlessMode;
+namespace InvizoHeadlessMode;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -27,7 +27,7 @@ class Preview {
 	 * Initialize hooks.
 	 */
 	public static function init() {
-		$enabled = get_option( 'advance_headless_mode_enable_preview', true );
+		$enabled = get_option( 'invizo_headless_mode_enable_preview', true );
 		if ( ! $enabled ) {
 			return;
 		}
@@ -66,7 +66,7 @@ class Preview {
 		$payload = self::verify_token( $token );
 		if ( ! $payload ) {
 			wp_die(
-				esc_html__( 'Invalid or expired preview token.', 'advance-headless-mode' ),
+				esc_html__( 'Invalid or expired preview token.', 'invizo-headless-mode' ),
 				'',
 				array( 'response' => 403 )
 			);
@@ -84,10 +84,10 @@ class Preview {
 		}
 
 		// Redirect to the headless front-end with the post ID and token.
-		$front_end_url = get_option( 'advance_headless_mode_front_end_url', '' );
+		$front_end_url = get_option( 'invizo_headless_mode_front_end_url', '' );
 		if ( empty( $front_end_url ) ) {
 			wp_die(
-				esc_html__( 'No front-end URL configured.', 'advance-headless-mode' ),
+				esc_html__( 'No front-end URL configured.', 'invizo-headless-mode' ),
 				'',
 				array( 'response' => 500 )
 			);
@@ -115,7 +115,7 @@ class Preview {
 	 * @return string
 	 */
 	public static function filter_preview_link( $link, $post ) {
-		$front_end_url = get_option( 'advance_headless_mode_front_end_url', '' );
+		$front_end_url = get_option( 'invizo_headless_mode_front_end_url', '' );
 		if ( empty( $front_end_url ) ) {
 			return $link;
 		}
@@ -150,7 +150,7 @@ class Preview {
 			return;
 		}
 
-		$front_end_url = get_option( 'advance_headless_mode_front_end_url', '' );
+		$front_end_url = get_option( 'invizo_headless_mode_front_end_url', '' );
 		if ( empty( $front_end_url ) ) {
 			return;
 		}
@@ -164,7 +164,7 @@ class Preview {
 		?>
 		<div class="misc-pub-section">
 			<a href="<?php echo esc_url( $preview_url ); ?>" target="_blank" class="button">
-				<?php esc_html_e( 'Preview on Front-End', 'advance-headless-mode' ); ?>
+				<?php esc_html_e( 'Preview on Front-End', 'invizo-headless-mode' ); ?>
 			</a>
 		</div>
 		<?php
@@ -247,13 +247,13 @@ class Preview {
 	 * @return string
 	 */
 	private static function get_preview_secret() {
-		$secret = get_option( 'advance_headless_mode_preview_secret', '' );
+		$secret = get_option( 'invizo_headless_mode_preview_secret', '' );
 		if ( ! empty( $secret ) ) {
 			return $secret;
 		}
 
 		$secret = wp_generate_password( 32, false );
-		update_option( 'advance_headless_mode_preview_secret', $secret );
+		update_option( 'invizo_headless_mode_preview_secret', $secret );
 
 		return $secret;
 	}

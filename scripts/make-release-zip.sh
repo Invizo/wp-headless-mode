@@ -2,22 +2,32 @@
 #
 # Generate a production-ready zip archive for WordPress.org / distribution.
 # Honors .distignore-style patterns.
-# Output: dist/advance-headless-mode.1.0.0.zip with root folder advance-headless-mode/
+# Output: dist/invizo-headless-mode.1.0.1.zip with root folder invizo-headless-mode/
 #
 set -euo pipefail
 
 PLUGIN_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-SLUG="advance-headless-mode"
-VERSION="1.0.0"
+SLUG="invizo-headless-mode"
+VERSION="1.0.1"
 OUTPUT_DIR="${PLUGIN_DIR}/dist"
 OUTPUT="${OUTPUT_DIR}/${SLUG}.${VERSION}.zip"
+STAGING_DIR="$(mktemp -d "${TMPDIR:-/tmp}/${SLUG}.XXXXXX")"
+STAGING_ROOT="${STAGING_DIR}/${SLUG}"
 
 DISTIGNORE="${PLUGIN_DIR}/.distignore"
+
+cleanup() {
+	rm -rf "${STAGING_DIR}"
+}
+trap cleanup EXIT
 
 mkdir -p "${OUTPUT_DIR}"
 rm -f "${OUTPUT}"
 
-cd "${PLUGIN_DIR}/.."
+mkdir -p "${STAGING_ROOT}"
+tar -cf - -C "${PLUGIN_DIR}" . | tar -xf - -C "${STAGING_ROOT}"
+
+cd "${STAGING_DIR}"
 
 if [ -f "${DISTIGNORE}" ]; then
 	# Build --exclude args from .distignore (skip comments and blank lines).

@@ -2,10 +2,10 @@
 /**
  * Front-end redirect handler.
  *
- * @package AdvanceHeadlessMode
+ * @package InvizoHeadlessMode
  */
 
-namespace AdvanceHeadlessMode;
+namespace InvizoHeadlessMode;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -46,7 +46,7 @@ class Redirect {
 			return;
 		}
 
-		$custom_slug = get_option( 'advance_headless_mode_custom_admin_slug', '' );
+		$custom_slug = get_option( 'invizo_headless_mode_custom_admin_slug', '' );
 		if ( empty( $custom_slug ) ) {
 			return;
 		}
@@ -54,7 +54,7 @@ class Redirect {
 		self::send_json_error(
 			400,
 			'bad_request',
-			__( 'Direct wp-admin access is disabled.', 'advance-headless-mode' )
+			__( 'Direct wp-admin access is disabled.', 'invizo-headless-mode' )
 		);
 		exit;
 	}
@@ -63,11 +63,11 @@ class Redirect {
 	 * Block unauthenticated direct wp-login.php access when a custom admin slug exists.
 	 */
 	public static function block_direct_login_access() {
-		if ( is_user_logged_in() || defined( 'ADVANCE_HEADLESS_MODE_CUSTOM_LOGIN_ROUTE' ) ) {
+		if ( is_user_logged_in() || defined( 'INVIZO_HEADLESS_MODE_CUSTOM_LOGIN_ROUTE' ) ) {
 			return;
 		}
 
-		$custom_slug = get_option( 'advance_headless_mode_custom_admin_slug', '' );
+		$custom_slug = get_option( 'invizo_headless_mode_custom_admin_slug', '' );
 		if ( empty( $custom_slug ) ) {
 			return;
 		}
@@ -75,7 +75,7 @@ class Redirect {
 		self::send_json_error(
 			400,
 			'bad_request',
-			__( 'Direct wp-login.php access is disabled.', 'advance-headless-mode' )
+			__( 'Direct wp-login.php access is disabled.', 'invizo-headless-mode' )
 		);
 		exit;
 	}
@@ -84,14 +84,17 @@ class Redirect {
 	 * Check the request and redirect if needed.
 	 */
 	public static function handle_redirect() {
-		$front_end_url = get_option( 'advance_headless_mode_front_end_url', '' );
+		$front_end_url = get_option( 'invizo_headless_mode_front_end_url', '' );
 
 		if ( empty( $front_end_url ) ) {
 			return;
 		}
 
 		// Logged-in users with edit_posts can always see the front-end.
-		$disable_front_end = apply_filters( 'advance_headless_mode_disable_front_end', ! current_user_can( 'edit_posts' ) );
+		// The "Disable Front-End" option acts as a master switch.
+		$disable_option  = get_option( 'invizo_headless_mode_disable_front_end', true );
+		$option_enabled  = ! in_array( $disable_option, array( false, 0, '0' ), true );
+		$disable_front_end = apply_filters( 'invizo_headless_mode_disable_front_end', $option_enabled && ! current_user_can( 'edit_posts' ) );
 
 		if ( false === $disable_front_end ) {
 			return;
@@ -112,7 +115,7 @@ class Redirect {
 			return;
 		}
 
-		$custom_slug = get_option( 'advance_headless_mode_custom_admin_slug', '' );
+		$custom_slug = get_option( 'invizo_headless_mode_custom_admin_slug', '' );
 
 		// Custom slug — the only valid gateway to the login page.
 		if ( ! empty( $custom_slug ) && ( $custom_slug === $wp->request || 0 === strpos( $wp->request, $custom_slug . '/' ) ) ) {
@@ -121,7 +124,7 @@ class Redirect {
 
 		// Block direct wp-admin / wp-login.php when a custom slug is active.
 		if ( ! empty( $custom_slug ) && ( is_admin() || strpos( $wp->request, 'wp-login' ) === 0 ) ) {
-			self::send_json_error( 401, 'rest_forbidden', __( 'Direct admin access is disabled. Please use the designated login URL.', 'advance-headless-mode' ) );
+			self::send_json_error( 401, 'rest_forbidden', __( 'Direct admin access is disabled. Please use the designated login URL.', 'invizo-headless-mode' ) );
 			exit;
 		}
 
@@ -133,15 +136,30 @@ class Redirect {
 		// Everything else → redirect to the headless front-end.
 		$new_url = trailingslashit( $front_end_url ) . $wp->request;
 
+		if ( ! empty( $_SERVER['QUERY_STRING'] ) ) {
+			$new_url .= '?' . sanitize_text_field( wp_unslash( $_SERVER['QUERY_STRING'] ) );
+		}
+
 		/**
 		 * Filter whether the redirect should happen.
 		 *
 		 * @param bool   $will_redirect Whether the redirect should proceed.
 		 * @param string $new_url       The target URL.
 		 */
-		if ( apply_filters( 'advance_headless_mode_will_redirect', true, $new_url ) ) {
+		if ( apply_filters( 'invizo_headless_mode_will_redirect', true, $new_url ) ) {
 			self::allow_front_end_redirect_host( $front_end_url );
-			wp_safe_redirect( $new_url, 301 );
+
+			/**
+			 * Filter the redirect status code.
+			 *
+			 * Defaults to 302 (temporary) to avoid browser caching.
+			 * Use 301 only when the redirect target is permanently fixed.
+			 *
+			 * @param int $status_code HTTP status code for the redirect.
+			 */
+			$status_code = apply_filters( 'invizo_headless_mode_redirect_status_code', 302 );
+
+			wp_safe_redirect( $new_url, $status_code );
 			exit;
 		}
 	}
@@ -193,7 +211,7 @@ class Redirect {
 	 * @return bool
 	 */
 	private static function is_disabled_feed_request() {
-		if ( in_array( get_option( 'advance_headless_mode_disable_feeds', '1' ), array( false, 0, '0' ), true ) ) {
+		if ( in_array( get_option( 'invizo_headless_mode_disable_feeds', '1' ), array( false, 0, '0' ), true ) ) {
 			return false;
 		}
 

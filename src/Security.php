@@ -2,10 +2,10 @@
 /**
  * Security hardening.
  *
- * @package AdvanceHeadlessMode
+ * @package InvizoHeadlessMode
  */
 
-namespace AdvanceHeadlessMode;
+namespace InvizoHeadlessMode;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -21,18 +21,18 @@ class Security {
 	 * Initialize hooks.
 	 */
 	public static function init() {
-		if ( self::option_enabled( 'advance_headless_mode_disable_xmlrpc' ) ) {
+		if ( self::option_enabled( 'invizo_headless_mode_disable_xmlrpc' ) ) {
 			add_filter( 'xmlrpc_enabled', '__return_false', 99 );
 			add_filter( 'xmlrpc_methods', '__return_empty_array', 99 );
 			add_action( 'init', array( __CLASS__, 'block_xmlrpc_requests' ), 0 );
 		}
 
-		if ( self::option_enabled( 'advance_headless_mode_hide_wp_version' ) ) {
+		if ( self::option_enabled( 'invizo_headless_mode_hide_wp_version' ) ) {
 			remove_action( 'wp_head', 'wp_generator' );
 			add_filter( 'the_generator', '__return_empty_string', 99 );
 		}
 
-		if ( self::option_enabled( 'advance_headless_mode_disable_user_enum' ) ) {
+		if ( self::option_enabled( 'invizo_headless_mode_disable_user_enum' ) ) {
 			add_action( 'init', array( __CLASS__, 'block_user_enumeration' ), 0 );
 		}
 	}
@@ -124,7 +124,7 @@ class Security {
 		) {
 			return new \WP_Error(
 				'rest_forbidden',
-				__( 'User enumeration is disabled.', 'advance-headless-mode' ),
+				__( 'User enumeration is disabled.', 'invizo-headless-mode' ),
 				array( 'status' => 403 )
 			);
 		}

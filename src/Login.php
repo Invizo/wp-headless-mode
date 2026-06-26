@@ -2,10 +2,10 @@
 /**
  * Login and logout redirect handler.
  *
- * @package AdvanceHeadlessMode
+ * @package InvizoHeadlessMode
  */
 
-namespace AdvanceHeadlessMode;
+namespace InvizoHeadlessMode;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * to that slug and serves wp-login.php behind the scenes, while blocking
  * direct access to wp-login.php.
  *
- * Also handles login page branding: custom logo, colors, and CSS.
+ * Also handles login page branding: custom logo, colors, and background.
  */
 class Login {
 
@@ -27,11 +27,11 @@ class Login {
 	 */
 	public static function init() {
 		// Login / logout redirects.
-		if ( get_option( 'advance_headless_mode_redirect_login', true ) ) {
+		if ( get_option( 'invizo_headless_mode_redirect_login', true ) ) {
 			add_filter( 'login_redirect', array( __CLASS__, 'redirect_login' ), 99, 3 );
 		}
 
-		if ( get_option( 'advance_headless_mode_redirect_logout', true ) ) {
+		if ( get_option( 'invizo_headless_mode_redirect_logout', true ) ) {
 			add_action( 'wp_logout', array( __CLASS__, 'redirect_logout' ) );
 		}
 
@@ -41,7 +41,7 @@ class Login {
 		add_filter( 'login_headertext', array( __CLASS__, 'filter_login_header_title' ) );
 
 		// Custom admin slug routing.
-		$custom_slug = get_option( 'advance_headless_mode_custom_admin_slug', '' );
+		$custom_slug = get_option( 'invizo_headless_mode_custom_admin_slug', '' );
 		if ( ! empty( $custom_slug ) ) {
 			add_filter( 'login_url', array( __CLASS__, 'filter_login_url' ), 99, 3 );
 			add_filter( 'site_url', array( __CLASS__, 'filter_site_url' ), 99, 4 );
@@ -61,7 +61,7 @@ class Login {
 	 * authenticated users to the real wp-admin area.
 	 */
 	public static function handle_custom_admin_route() {
-		$custom_slug = get_option( 'advance_headless_mode_custom_admin_slug', '' );
+		$custom_slug = get_option( 'invizo_headless_mode_custom_admin_slug', '' );
 		if ( empty( $custom_slug ) ) {
 			return;
 		}
@@ -128,8 +128,8 @@ class Login {
 		$error         = '';
 		$interim_login = false;
 
-		if ( ! defined( 'ADVANCE_HEADLESS_MODE_CUSTOM_LOGIN_ROUTE' ) ) {
-			define( 'ADVANCE_HEADLESS_MODE_CUSTOM_LOGIN_ROUTE', true );
+		if ( ! defined( 'INVIZO_HEADLESS_MODE_CUSTOM_LOGIN_ROUTE' ) ) {
+			define( 'INVIZO_HEADLESS_MODE_CUSTOM_LOGIN_ROUTE', true );
 		}
 
 		require ABSPATH . 'wp-login.php';
@@ -160,7 +160,7 @@ class Login {
 	 * Redirect to headless front-end after logout.
 	 */
 	public static function redirect_logout() {
-		$front_end_url = get_option( 'advance_headless_mode_front_end_url', '' );
+		$front_end_url = get_option( 'invizo_headless_mode_front_end_url', '' );
 		if ( ! empty( $front_end_url ) ) {
 			add_filter(
 				'allowed_redirect_hosts',
@@ -187,7 +187,7 @@ class Login {
 	 * @return string
 	 */
 	public static function filter_login_url( $login_url, $redirect, $force_reauth ) {
-		$custom_slug = get_option( 'advance_headless_mode_custom_admin_slug', '' );
+		$custom_slug = get_option( 'invizo_headless_mode_custom_admin_slug', '' );
 		if ( empty( $custom_slug ) ) {
 			return $login_url;
 		}
@@ -218,7 +218,7 @@ class Login {
 	 * @return string
 	 */
 	public static function filter_site_url( $url, $path, $scheme, $blog_id ) {
-		$custom_slug = get_option( 'advance_headless_mode_custom_admin_slug', '' );
+		$custom_slug = get_option( 'invizo_headless_mode_custom_admin_slug', '' );
 		if ( empty( $custom_slug ) ) {
 			return $url;
 		}
@@ -249,13 +249,12 @@ class Login {
 	 * Enqueue custom styles on the login page.
 	 */
 	public static function enqueue_login_styles() {
-		$logo_url          = get_option( 'advance_headless_mode_login_logo_url', '' );
-		$logo_width        = absint( get_option( 'advance_headless_mode_login_logo_width', 0 ) );
-		$logo_height       = absint( get_option( 'advance_headless_mode_login_logo_height', 0 ) );
-		$primary_color     = get_option( 'advance_headless_mode_login_primary_color', '' );
-		$bg_color          = get_option( 'advance_headless_mode_login_background_color', '' );
-		$custom_css        = get_option( 'advance_headless_mode_login_custom_css', '' );
-		$button_text_color = get_option( 'advance_headless_mode_login_button_text_color', '' );
+		$logo_url          = get_option( 'invizo_headless_mode_login_logo_url', '' );
+		$logo_width        = absint( get_option( 'invizo_headless_mode_login_logo_width', 0 ) );
+		$logo_height       = absint( get_option( 'invizo_headless_mode_login_logo_height', 0 ) );
+		$primary_color     = get_option( 'invizo_headless_mode_login_primary_color', '' );
+		$bg_color          = get_option( 'invizo_headless_mode_login_background_color', '' );
+		$button_text_color = get_option( 'invizo_headless_mode_login_button_text_color', '' );
 
 		// Ignore #000000 — it is a browser default, not an intentional choice.
 		if ( '#000000' === $primary_color ) {
@@ -309,7 +308,7 @@ class Login {
 		}
 
 		// Background image.
-		$bg_image = get_option( 'advance_headless_mode_login_background_image', '' );
+		$bg_image = get_option( 'invizo_headless_mode_login_background_image', '' );
 		if ( ! empty( $bg_image ) ) {
 			$css .= 'body.login { background-image:url(' . esc_url( $bg_image ) . ');background-size:cover;background-position:center;background-repeat:no-repeat; }';
 		}
@@ -319,13 +318,8 @@ class Login {
 			wp_add_inline_style( 'login', $css );
 		}
 
-		// Custom CSS — output raw (admin-supplied, sanitised on save).
-		if ( ! empty( $custom_css ) ) {
-			wp_add_inline_style( 'login', $custom_css );
-		}
-
 		// Hide "Back to site" link when configured.
-		if ( get_option( 'advance_headless_mode_login_hide_back_link', false ) ) {
+		if ( get_option( 'invizo_headless_mode_login_hide_back_link', false ) ) {
 			wp_add_inline_style( 'login', '#backtoblog{display:none!important}' );
 		}
 	}
@@ -336,7 +330,7 @@ class Login {
 	 * @return string
 	 */
 	public static function filter_login_header_url() {
-		$front_end_url = get_option( 'advance_headless_mode_front_end_url', '' );
+		$front_end_url = get_option( 'invizo_headless_mode_front_end_url', '' );
 		if ( ! empty( $front_end_url ) ) {
 			return esc_url( $front_end_url );
 		}
