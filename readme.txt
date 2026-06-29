@@ -4,7 +4,7 @@ Tags: headless, wp-headless, rest-api, cors, security
 Requires at least: 6.4
 Tested up to: 7.0
 Requires PHP: 8.1
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -83,6 +83,9 @@ No. The author URL is listed as plugin metadata only. The plugin uses the fronte
 2. Login Page Customization settings with a live preview panel.
 
 == Changelog ==
+
+= 1.0.3 =
+* Automatically trigger outgoing frontend revalidation webhooks when posts, pages, or taxonomy terms (categories/tags) are created, updated, or deleted.
 
 = 1.0.2 =
 * Fix revalidation tab settings save issues where Debug Mode would fail to save.

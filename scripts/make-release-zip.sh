@@ -2,13 +2,13 @@
 #
 # Generate a production-ready zip archive for WordPress.org / distribution.
 # Honors .distignore-style patterns.
-# Output: dist/invizo-headless-mode.1.0.2.zip with root folder invizo-headless-mode/
+# Output: dist/invizo-headless-mode.1.0.3.zip with root folder invizo-headless-mode/
 #
 set -euo pipefail
 
 PLUGIN_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 SLUG="invizo-headless-mode"
-VERSION="1.0.2"
+VERSION="1.0.3"
 OUTPUT_DIR="${PLUGIN_DIR}/dist"
 OUTPUT="${OUTPUT_DIR}/${SLUG}.${VERSION}.zip"
 STAGING_DIR="$(mktemp -d "${TMPDIR:-/tmp}/${SLUG}.XXXXXX")"

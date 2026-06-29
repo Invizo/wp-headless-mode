@@ -29,6 +29,14 @@ class Revalidation {
 		add_action( 'rest_api_init', array( __CLASS__, 'register_rest_route' ) );
 		add_action( 'wp_ajax_invizo_headless_mode_test_revalidation', array( __CLASS__, 'test_connection_handler' ) );
 		add_action( 'wp_ajax_invizo_headless_mode_clear_revalidation_log', array( __CLASS__, 'clear_log_handler' ) );
+
+		// Webhook triggers for post updates, creations, and deletions
+		add_action( 'transition_post_status', array( __CLASS__, 'handle_post_transition' ), 10, 3 );
+		add_action( 'deleted_post', array( __CLASS__, 'handle_deleted_post' ), 10, 1 );
+
+		// Webhook triggers for taxonomy term updates and deletions
+		add_action( 'saved_term', array( __CLASS__, 'handle_saved_term' ), 10, 4 );
+		add_action( 'pre_delete_term', array( __CLASS__, 'handle_deleted_term' ), 10, 2 );
 	}
 
 	// -------------------------------------------------------------------------
@@ -269,6 +277,202 @@ class Revalidation {
 		delete_option( 'invizo_headless_mode_revalidation_activity_log' );
 
 		wp_send_json_success( array( 'message' => __( 'Activity log cleared.', 'invizo-headless-mode' ) ) );
+	}
+
+	// -------------------------------------------------------------------------
+	// Hook Callbacks
+	// -------------------------------------------------------------------------
+
+	/**
+	 * Handle post status transitions (creation, publication, update, trashing).
+	 *
+	 * @param string   $new_status New post status.
+	 * @param string   $old_status Old post status.
+	 * @param \WP_Post $post       Post object.
+	 */
+	public static function handle_post_transition( $new_status, $old_status, $post ) {
+		if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+			return;
+		}
+
+		if ( 'revision' === $post->post_type ) {
+			return;
+		}
+
+		if ( 'auto-draft' === $new_status ) {
+			return;
+		}
+
+		$front_end_url = get_option( 'invizo_headless_mode_front_end_url', '' );
+		if ( empty( $front_end_url ) ) {
+			return;
+		}
+
+		$post_url = get_permalink( $post->ID );
+		$home_url = home_url();
+
+		$frontend_post_url = str_replace( $home_url, untrailingslashit( $front_end_url ), $post_url );
+
+		self::send_webhook( $frontend_post_url, $post->post_type, $post->ID );
+	}
+
+	/**
+	 * Handle permanently deleted posts.
+	 *
+	 * @param int $post_id Post ID.
+	 */
+	public static function handle_deleted_post( $post_id ) {
+		$post = get_post( $post_id );
+		if ( ! $post ) {
+			return;
+		}
+
+		if ( 'revision' === $post->post_type ) {
+			return;
+		}
+
+		$front_end_url = get_option( 'invizo_headless_mode_front_end_url', '' );
+		if ( empty( $front_end_url ) ) {
+			return;
+		}
+
+		$post_url = get_permalink( $post_id );
+		$home_url = home_url();
+
+		$frontend_post_url = str_replace( $home_url, untrailingslashit( $front_end_url ), $post_url );
+
+		self::send_webhook( $frontend_post_url, $post->post_type, $post_id );
+	}
+
+	/**
+	 * Handle saved terms (creation and updates).
+	 *
+	 * @param int    $term_id  Term ID.
+	 * @param int    $tt_id    Term taxonomy ID.
+	 * @param string $taxonomy Taxonomy slug.
+	 * @param bool   $update   Whether this is an existing term being updated.
+	 */
+	public static function handle_saved_term( $term_id, $tt_id, $taxonomy, $update ) {
+		$tax = get_taxonomy( $taxonomy );
+		if ( ! $tax || ! $tax->public ) {
+			return;
+		}
+
+		$term_link = get_term_link( $term_id, $taxonomy );
+		if ( is_wp_error( $term_link ) ) {
+			return;
+		}
+
+		$front_end_url = get_option( 'invizo_headless_mode_front_end_url', '' );
+		if ( empty( $front_end_url ) ) {
+			return;
+		}
+
+		$home_url = home_url();
+		$frontend_term_url = str_replace( $home_url, untrailingslashit( $front_end_url ), $term_link );
+
+		$type = ( 'post_tag' === $taxonomy ) ? 'tag' : $taxonomy;
+
+		self::send_webhook( $frontend_term_url, $type, $term_id );
+	}
+
+	/**
+	 * Handle term deletion (fired before deletion to ensure we can get link).
+	 *
+	 * @param int    $term_id  Term ID.
+	 * @param string $taxonomy Taxonomy slug.
+	 */
+	public static function handle_deleted_term( $term_id, $taxonomy ) {
+		$tax = get_taxonomy( $taxonomy );
+		if ( ! $tax || ! $tax->public ) {
+			return;
+		}
+
+		$term_link = get_term_link( $term_id, $taxonomy );
+		if ( is_wp_error( $term_link ) ) {
+			return;
+		}
+
+		$front_end_url = get_option( 'invizo_headless_mode_front_end_url', '' );
+		if ( empty( $front_end_url ) ) {
+			return;
+		}
+
+		$home_url = home_url();
+		$frontend_term_url = str_replace( $home_url, untrailingslashit( $front_end_url ), $term_link );
+
+		$type = ( 'post_tag' === $taxonomy ) ? 'tag' : $taxonomy;
+
+		self::send_webhook( $frontend_term_url, $type, $term_id );
+	}
+
+	/**
+	 * Dispatch the outgoing revalidation webhook.
+	 *
+	 * @param string $url  Revalidation target URL.
+	 * @param string $type Content type (e.g. 'post', 'page', 'category', 'tag').
+	 * @param int    $id   Post or Term ID.
+	 */
+	private static function send_webhook( $url, $type, $id ) {
+		$secret = get_option( 'invizo_headless_mode_webhook_secret', '' );
+		$front_end_url = get_option( 'invizo_headless_mode_front_end_url', '' );
+
+		if ( empty( $front_end_url ) ) {
+			return;
+		}
+
+		$webhook_url = trailingslashit( $front_end_url ) . 'wp-json/invizo-headless/v1/revalidate';
+
+		$body = array(
+			'url'     => $url,
+			'type'    => $type,
+			'post_id' => $id,
+		);
+
+		self::debug_log( sprintf( 'Sending webhook to %s for URL: %s (type: %s, id: %d)', $webhook_url, $url, $type, $id ) );
+
+		$response = wp_remote_post(
+			$webhook_url,
+			array(
+				'headers'     => array(
+					'X-Webhook-Secret' => $secret,
+					'Content-Type'     => 'application/json',
+				),
+				'body'        => wp_json_encode( $body ),
+				'timeout'     => 10,
+				'redirection' => 5,
+				'blocking'    => true,
+			)
+		);
+
+		if ( is_wp_error( $response ) ) {
+			self::debug_log( 'Webhook error: ' . $response->get_error_message() );
+			self::log_activity(
+				array(
+					'url'     => $url,
+					'type'    => $type,
+					'status'  => 'error',
+					'message' => $response->get_error_message(),
+				)
+			);
+			return;
+		}
+
+		$code          = wp_remote_retrieve_response_code( $response );
+		$response_body = json_decode( wp_remote_retrieve_body( $response ), true );
+		$status        = ( $code >= 200 && $code < 300 ) ? 'success' : 'error';
+		$message       = isset( $response_body['message'] ) ? $response_body['message'] : sprintf( 'HTTP %d', $code );
+
+		self::debug_log( sprintf( 'Webhook response: HTTP %d - %s', $code, $message ) );
+
+		self::log_activity(
+			array(
+				'url'     => $url,
+				'type'    => $type,
+				'status'  => $status,
+				'message' => $message,
+			)
+		);
 	}
 
 	// -------------------------------------------------------------------------
