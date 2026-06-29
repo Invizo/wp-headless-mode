@@ -4,7 +4,7 @@ Tags: headless, wp-headless, rest-api, cors, security
 Requires at least: 6.4
 Tested up to: 7.0
 Requires PHP: 8.1
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -83,6 +83,11 @@ No. The author URL is listed as plugin metadata only. The plugin uses the fronte
 2. Login Page Customization settings with a live preview panel.
 
 == Changelog ==
+
+= 1.0.2 =
+* Fix revalidation tab settings save issues where Debug Mode would fail to save.
+* Prevent settings from resetting to zero/empty when saving other tabs.
+* Move the revalidation activity log table below the Save Changes button for a cleaner full-width layout.
 
 = 1.0.1 =
 * Rename plugin and slug to Invizo Headless Mode.

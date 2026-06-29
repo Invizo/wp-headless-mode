@@ -34,6 +34,9 @@ class Settings {
 				'ahm_login',
 				'ahm_permalinks',
 			),
+			'revalidation' => array(
+				'ahm_revalidation',
+			),
 			'login-design' => array(
 				'ahm_login_design',
 			),
@@ -58,6 +61,12 @@ class Settings {
 				'invizo_headless_mode_redirect_login',
 				'invizo_headless_mode_redirect_logout',
 				'invizo_headless_mode_restructure_permalinks',
+			),
+			'revalidation' => array(
+				'invizo_headless_mode_webhook_secret',
+				'invizo_headless_mode_revalidation_cooldown',
+				'invizo_headless_mode_revalidation_max_retries',
+				'invizo_headless_mode_revalidation_debug_mode',
 			),
 			'login-design' => array(
 				'invizo_headless_mode_login_logo_url',
@@ -84,6 +93,7 @@ class Settings {
 			'invizo_headless_mode_disable_discovery',
 			'invizo_headless_mode_redirect_login',
 			'invizo_headless_mode_redirect_logout',
+			'invizo_headless_mode_revalidation_debug_mode',
 			'invizo_headless_mode_restructure_permalinks',
 			'invizo_headless_mode_login_hide_back_link',
 		);
@@ -238,6 +248,69 @@ class Settings {
 			. '})'
 			. '})();'
 		);
+
+		// --- Revalidation tab JavaScript ---
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$active_tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'general';
+		if ( 'revalidation' === $active_tab ) {
+			$test_nonce   = wp_create_nonce( 'invizo_headless_mode_test_revalidation' );
+			$clear_nonce  = wp_create_nonce( 'invizo_headless_mode_clear_revalidation_log' );
+			$confirm_text = __( 'Are you sure you want to clear the revalidation activity log?', 'invizo-headless-mode' );
+
+			wp_add_inline_script(
+				'jquery',
+				'(function(){'
+				. 'document.addEventListener("DOMContentLoaded",function(){'
+
+				// --- Regenerate webhook secret ---
+				. 'var whBtn=document.getElementById("ahm-regenerate-webhook-secret");'
+				. 'var whField=document.getElementById("invizo_headless_mode_webhook_secret");'
+				. 'if(whBtn&&whField){'
+				. 'whBtn.addEventListener("click",function(){'
+				. 'var c="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789",s="";'
+				. 'for(var i=0;i<32;i++){s+=c.charAt(Math.floor(Math.random()*c.length))}'
+				. 'whField.value=s'
+				. '})'
+				. '}'
+
+				// --- Test connection ---
+				. 'var testBtn=document.getElementById("ahm-test-revalidation");'
+				. 'var testResult=document.getElementById("ahm-test-result");'
+				. 'if(testBtn){'
+				. 'testBtn.addEventListener("click",function(){'
+				. 'testResult.innerHTML=\'<span class="spinner" style="display:inline-block;float:none;margin:0 6px 0 0;visibility:visible"></span>\';'
+				. 'testBtn.disabled=true;'
+				. 'jQuery.post(ajaxurl,{'
+				. 'action:"invizo_headless_mode_test_revalidation",'
+				. 'nonce:"' . esc_js( $test_nonce ) . '"'
+				. '},function(r){'
+				. 'var icon=r.status==="success"?"\u2705":"\u274c";'
+				. 'var msg=r.data&&r.data.data&&r.data.data.message?r.data.data.message:(r.data&&r.data.message?r.data.message:"");'
+				. 'testResult.innerHTML=\'<span style="display:inline-flex;align-items:center;gap:4px">\'+icon+\' HTTP \'+r.code+\' - \'+msg.replace(/</g,"&lt;")+\'</span>\''
+				. '}).fail(function(xhr,status,err){'
+				. 'testResult.innerHTML=\'<span style="color:#dc3232">\u274c \'+err+\'</span>\''
+				. '}).always(function(){testBtn.disabled=false})'
+				. '})'
+				. '}'
+
+				// --- Clear log ---
+				. 'var clearBtn=document.getElementById("ahm-clear-revalidation-log");'
+				. 'if(clearBtn){'
+				. 'clearBtn.addEventListener("click",function(){'
+				. 'if(!confirm("' . esc_js( $confirm_text ) . '"))return;'
+				. 'clearBtn.disabled=true;'
+				. 'jQuery.post(ajaxurl,{'
+				. 'action:"invizo_headless_mode_clear_revalidation_log",'
+				. 'nonce:"' . esc_js( $clear_nonce ) . '"'
+				. '},function(){location.reload()})'
+				. '.fail(function(){clearBtn.disabled=false})'
+				. '})'
+				. '}'
+
+				. '})'
+				. '})();'
+			);
+		}
 	}
 
 	public static function register_page() {
@@ -317,6 +390,23 @@ class Settings {
 		register_setting( self::OPTION_GROUP, 'invizo_headless_mode_restructure_permalinks', array( 'type' => 'boolean', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ), 'default' => false ) );
 		add_settings_field( 'invizo_headless_mode_restructure_permalinks', __( 'Restructure Permalinks', 'invizo-headless-mode' ), array( __CLASS__, 'render_checkbox_field' ), self::PAGE_SLUG, 'ahm_permalinks', array( 'label_for' => 'invizo_headless_mode_restructure_permalinks', 'description' => __( 'Rewrite post permalinks to point at your headless front-end URL. Flush permalinks after changing.', 'invizo-headless-mode' ) ) );
 
+		// --- Revalidation Section ---
+		add_settings_section( 'ahm_revalidation', __( 'Revalidation', 'invizo-headless-mode' ), '__return_empty_string', self::PAGE_SLUG );
+
+		register_setting( self::OPTION_GROUP, 'invizo_headless_mode_webhook_secret', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field', 'default' => '' ) );
+		add_settings_field( 'invizo_headless_mode_webhook_secret', __( 'Webhook Secret', 'invizo-headless-mode' ), array( __CLASS__, 'render_webhook_secret_field' ), self::PAGE_SLUG, 'ahm_revalidation' );
+
+		register_setting( self::OPTION_GROUP, 'invizo_headless_mode_revalidation_cooldown', array( 'type' => 'integer', 'sanitize_callback' => 'absint', 'default' => 2 ) );
+		add_settings_field( 'invizo_headless_mode_revalidation_cooldown', __( 'Cooldown (seconds)', 'invizo-headless-mode' ), array( __CLASS__, 'render_number_field' ), self::PAGE_SLUG, 'ahm_revalidation', array( 'label_for' => 'invizo_headless_mode_revalidation_cooldown', 'description' => __( 'Minimum time between revalidation requests (prevents spam).', 'invizo-headless-mode' ) ) );
+
+		register_setting( self::OPTION_GROUP, 'invizo_headless_mode_revalidation_max_retries', array( 'type' => 'integer', 'sanitize_callback' => 'absint', 'default' => 3 ) );
+		add_settings_field( 'invizo_headless_mode_revalidation_max_retries', __( 'Max Retries', 'invizo-headless-mode' ), array( __CLASS__, 'render_number_field' ), self::PAGE_SLUG, 'ahm_revalidation', array( 'label_for' => 'invizo_headless_mode_revalidation_max_retries', 'description' => __( 'Number of retry attempts for failed requests (with exponential backoff).', 'invizo-headless-mode' ) ) );
+
+		register_setting( self::OPTION_GROUP, 'invizo_headless_mode_revalidation_debug_mode', array( 'type' => 'boolean', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ), 'default' => false ) );
+		add_settings_field( 'invizo_headless_mode_revalidation_debug_mode', __( 'Debug Mode', 'invizo-headless-mode' ), array( __CLASS__, 'render_checkbox_field' ), self::PAGE_SLUG, 'ahm_revalidation', array( 'label_for' => 'invizo_headless_mode_revalidation_debug_mode', 'description' => __( 'Logs detailed request/response info to PHP error log.', 'invizo-headless-mode' ) ) );
+
+		add_settings_field( 'invizo_headless_mode_revalidation_test_connection', __( 'Test Connection', 'invizo-headless-mode' ), array( __CLASS__, 'render_test_connection_field' ), self::PAGE_SLUG, 'ahm_revalidation' );
+
 		// --- Login Page Design Section ---
 		add_settings_section( 'ahm_login_design', __( 'Login Page Design', 'invizo-headless-mode' ), array( __CLASS__, 'render_login_design_description' ), self::PAGE_SLUG );
 
@@ -356,6 +446,7 @@ class Settings {
 		$tabs = array(
 			'general'      => __( 'General', 'invizo-headless-mode' ),
 			'login-design' => __( 'Login Page Customization', 'invizo-headless-mode' ),
+			'revalidation' => __( 'Revalidation', 'invizo-headless-mode' ),
 		);
 		?>
 		<div class="wrap">
@@ -390,6 +481,13 @@ class Settings {
 
 				<?php submit_button(); ?>
 			</form>
+
+			<?php if ( 'revalidation' === $active_tab ) : ?>
+				<div style="margin-top: 30px;">
+					<h2><?php esc_html_e( 'Recent Activity', 'invizo-headless-mode' ); ?></h2>
+					<?php self::render_revalidation_activity_log(); ?>
+				</div>
+			<?php endif; ?>
 		</div>
 		<?php
 	}
@@ -404,7 +502,11 @@ class Settings {
 			}
 
 			foreach ( $options as $option_name ) {
-				$value = get_option( $option_name, '' );
+				$value = get_option( $option_name );
+
+				if ( false === $value ) {
+					$value = '';
+				}
 
 				if ( isset( $boolean_options[ $option_name ] ) ) {
 					$value = in_array( $value, array( true, 1, '1' ), true ) ? '1' : '0';
@@ -569,7 +671,10 @@ class Settings {
 
 	public static function render_number_field( $args ) {
 		$option_name = $args['label_for'];
-		$value       = get_option( $option_name, 0 );
+		$value       = get_option( $option_name );
+		if ( false === $value ) {
+			$value = 0;
+		}
 		printf( '<input type="number" name="%1$s" id="%1$s" value="%2$s" class="small-text" min="0" step="1" />', esc_attr( $option_name ), esc_attr( $value ) );
 		if ( ! empty( $args['description'] ) ) {
 			echo '<p class="description">' . esc_html( $args['description'] ) . '</p>';
@@ -613,6 +718,64 @@ class Settings {
 		}
 	}
 
+	public static function render_webhook_secret_field( $args ) {
+		$value = get_option( 'invizo_headless_mode_webhook_secret', '' );
+		if ( empty( $value ) ) {
+			$value = wp_generate_password( 32, false );
+			update_option( 'invizo_headless_mode_webhook_secret', $value );
+		}
+		printf( '<input type="text" name="invizo_headless_mode_webhook_secret" id="invizo_headless_mode_webhook_secret" value="%s" class="large-text code" readonly />', esc_attr( $value ) );
+		echo '<button type="button" class="button" id="ahm-regenerate-webhook-secret">' . esc_html__( 'Regenerate', 'invizo-headless-mode' ) . '</button>';
+		echo '<p class="description">' . esc_html__( 'Must match WORDPRESS_WEBHOOK_SECRET in your Next.js environment.', 'invizo-headless-mode' ) . '</p>';
+	}
+
+	public static function render_test_connection_field() {
+		?>
+		<button type="button" class="button" id="ahm-test-revalidation">
+			<?php esc_html_e( 'Send Test Request', 'invizo-headless-mode' ); ?>
+		</button>
+		<span id="ahm-test-result" style="display:inline-flex;align-items:center;gap:6px;margin-left:8px;"></span>
+		<?php
+	}
+
+	public static function render_revalidation_activity_log() {
+		$log = \InvizoHeadlessMode\Revalidation::get_activity_log();
+		if ( empty( $log ) ) {
+			echo '<p><em>' . esc_html__( 'No revalidation activity recorded yet.', 'invizo-headless-mode' ) . '</em></p>';
+		} else {
+			?>
+			<table class="wp-list-table widefat fixed striped">
+				<thead>
+					<tr>
+						<th><?php esc_html_e( 'Time', 'invizo-headless-mode' ); ?></th>
+						<th><?php esc_html_e( 'URL', 'invizo-headless-mode' ); ?></th>
+						<th><?php esc_html_e( 'Type', 'invizo-headless-mode' ); ?></th>
+						<th><?php esc_html_e( 'Status', 'invizo-headless-mode' ); ?></th>
+						<th><?php esc_html_e( 'Message', 'invizo-headless-mode' ); ?></th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php foreach ( $log as $entry ) : ?>
+						<tr>
+							<td><?php echo esc_html( $entry['time'] ?? '' ); ?></td>
+							<td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><?php echo esc_html( $entry['url'] ?? '' ); ?></td>
+							<td><?php echo esc_html( $entry['type'] ?? '' ); ?></td>
+							<td><?php echo esc_html( $entry['status'] ?? '' ); ?></td>
+							<td><?php echo esc_html( $entry['message'] ?? '' ); ?></td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+			<?php
+		}
+		?>
+		<p>
+			<button type="button" class="button" id="ahm-clear-revalidation-log">
+				<?php esc_html_e( 'Clear Log', 'invizo-headless-mode' ); ?>
+			</button>
+		</p>
+		<?php
+	}
 	public static function sanitize_checkbox( $value ) {
 		return (bool) $value;
 	}

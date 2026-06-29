@@ -2,7 +2,7 @@
 /**
  * Plugin Name:     Invizo Headless Mode
  * Description:     Transforms WordPress into a headless CMS. Redirect front-end traffic, enable CORS, preview drafts, and harden security — all from a simple admin UI.
- * Version:         1.0.1
+ * Version:         1.0.2
  * Author:          Invizo
  * Author URI:      https://invizo.io
  * License:         GPLv2 or later
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'INVIZO_HEADLESS_MODE_VERSION', '1.0.1' );
+define( 'INVIZO_HEADLESS_MODE_VERSION', '1.0.2' );
 define( 'INVIZO_HEADLESS_MODE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'INVIZO_HEADLESS_MODE_URL', plugin_dir_url( __FILE__ ) );
 

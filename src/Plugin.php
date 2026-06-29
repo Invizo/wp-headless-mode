@@ -68,6 +68,7 @@ final class Plugin {
 		Login::init();
 		Permalink::init();
 		Feed_Disable::init();
+		Revalidation::init();
 	}
 
 	/**

@@ -73,7 +73,7 @@ Run:
 The release archive is written to:
 
 ```text
-dist/invizo-headless-mode.1.0.1.zip
+dist/invizo-headless-mode.1.0.2.zip
 ```
 
 The zip contains the plugin under the required `invizo-headless-mode/` root folder and excludes GitHub/development-only files.

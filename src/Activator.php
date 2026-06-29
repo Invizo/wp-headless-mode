@@ -23,6 +23,10 @@ class Activator {
 		$defaults = array(
 			'invizo_headless_mode_front_end_url'            => '',
 			'invizo_headless_mode_disable_front_end'       => '1',
+			'invizo_headless_mode_webhook_secret'               => wp_generate_password( 32, false ),
+			'invizo_headless_mode_revalidation_cooldown'        => 2,
+			'invizo_headless_mode_revalidation_max_retries'      => 3,
+			'invizo_headless_mode_revalidation_debug_mode'       => false,
 			'invizo_headless_mode_custom_admin_slug'        => '',
 			'invizo_headless_mode_enable_cors'              => '1',
 			'invizo_headless_mode_allowed_origins'          => '',

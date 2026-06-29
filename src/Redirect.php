@@ -87,6 +87,7 @@ class Redirect {
 		$front_end_url = get_option( 'invizo_headless_mode_front_end_url', '' );
 
 		if ( empty( $front_end_url ) ) {
+			error_log( '[Invizo Headless] handle_redirect called but front_end_url is empty — bailing.' );
 			return;
 		}
 
@@ -97,6 +98,7 @@ class Redirect {
 		$disable_front_end = apply_filters( 'invizo_headless_mode_disable_front_end', $option_enabled && ! current_user_can( 'edit_posts' ) );
 
 		if ( false === $disable_front_end ) {
+			error_log( '[Invizo Headless] Front-end not disabled (option=' . var_export( $disable_option, true ) . ', can_edit_posts=' . var_export( current_user_can( 'edit_posts' ), true ) . ') — bailing.' );
 			return;
 		}
 
@@ -112,6 +114,7 @@ class Redirect {
 			|| self::is_static_file_request()
 			|| self::is_disabled_feed_request()
 		) {
+			error_log( '[Invizo Headless] Request matched exception (cron/rest/graphql/cli/ajax/static/feed) — bailing.' );
 			return;
 		}
 
@@ -119,6 +122,7 @@ class Redirect {
 
 		// Custom slug — the only valid gateway to the login page.
 		if ( ! empty( $custom_slug ) && ( $custom_slug === $wp->request || 0 === strpos( $wp->request, $custom_slug . '/' ) ) ) {
+			error_log( '[Invizo Headless] Request matched custom slug "' . $custom_slug . '" — bailing.' );
 			return;
 		}
 
@@ -130,6 +134,7 @@ class Redirect {
 
 		// No custom slug — let standard admin routes through normally.
 		if ( empty( $custom_slug ) && ( is_admin() || strpos( $wp->request, 'wp-login' ) === 0 ) ) {
+			error_log( '[Invizo Headless] Request is admin/wp-login without custom slug — bailing.' );
 			return;
 		}
 
@@ -159,9 +164,12 @@ class Redirect {
 			 */
 			$status_code = apply_filters( 'invizo_headless_mode_redirect_status_code', 302 );
 
+			error_log( '[Invizo Headless] Redirecting to ' . $new_url . ' with status ' . $status_code );
 			wp_safe_redirect( $new_url, $status_code );
 			exit;
 		}
+
+		error_log( '[Invizo Headless] invizo_headless_mode_will_redirect filter returned false — not redirecting.' );
 	}
 
 	/**

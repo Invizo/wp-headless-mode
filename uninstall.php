@@ -11,7 +11,14 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 
 $invizo_headless_mode_options = array(
 	'invizo_headless_mode_front_end_url',
+	'invizo_headless_mode_disable_front_end',
 	'invizo_headless_mode_custom_admin_slug',
+	'invizo_headless_mode_webhook_secret',
+	'invizo_headless_mode_revalidation_cooldown',
+	'invizo_headless_mode_revalidation_max_retries',
+	'invizo_headless_mode_revalidation_debug_mode',
+	'invizo_headless_mode_revalidation_activity_log',
+	'invizo_headless_mode_revalidation_last_request',
 	'invizo_headless_mode_enable_cors',
 	'invizo_headless_mode_allowed_origins',
 	'invizo_headless_mode_enable_preview',
